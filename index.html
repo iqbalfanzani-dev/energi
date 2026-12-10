@@ -20,7 +20,8 @@
           animation: {
             'blob-slow': 'blob 12s infinite alternate ease-in-out',
             'blob-reverse': 'blobReverse 15s infinite alternate ease-in-out',
-            'fade-up': 'fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+            'fade-up': 'fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'toast-in': 'toastIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards'
           },
           keyframes: {
             blob: {
@@ -34,6 +35,10 @@
             fadeUp: {
               '0%': { opacity: '0', transform: 'translateY(14px)' },
               '100%': { opacity: '1', transform: 'translateY(0)' }
+            },
+            toastIn: {
+              '0%': { opacity: '0', transform: 'translateY(16px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
             }
           }
         }
@@ -52,8 +57,24 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* Sidebar Tema Hijau Emerald Gelap */
+    .sidebar-emerald {
+      background: linear-gradient(180deg, #064e3b 0%, #04392c 45%, #071f1a 100%);
+      box-shadow:
+        0 24px 48px -12px rgba(6, 78, 59, 0.38),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .dark .sidebar-emerald {
+      background: linear-gradient(180deg, #022c22 0%, #041f19 50%, #051311 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Kartu Glassmorphism Berdimensi */
     .glass-card {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.9);
@@ -73,15 +94,11 @@
     .glass-card:hover {
       transform: translateY(-2px);
       box-shadow:
-        0 16px 34px -10px rgba(16, 185, 129, 0.12),
+        0 16px 34px -10px rgba(16, 185, 129, 0.14),
         0 4px 10px -2px rgba(15, 23, 42, 0.06);
     }
-    .dark .glass-card:hover {
-      box-shadow:
-        0 18px 36px -10px rgba(16, 185, 129, 0.16),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
-    }
 
+    /* Hero Card Gradasi Hijau Emerald */
     .hero-gradient {
       background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #0f766e 100%);
       box-shadow:
@@ -93,6 +110,26 @@
       box-shadow:
         0 22px 42px -14px rgba(16, 185, 129, 0.28),
         inset 0 1px 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Animasi Collapse Sidebar */
+    #appSidebar {
+      transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #appSidebar.is-collapsed {
+      width: 82px;
+    }
+    #appSidebar.is-collapsed .sidebar-label,
+    #appSidebar.is-collapsed .brand-text-group {
+      display: none;
+    }
+    #appSidebar.is-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    #appSidebar.is-collapsed #collapseArrow {
+      transform: rotate(180deg);
     }
 
     .stagger-1 { opacity: 0; animation-delay: 0.04s; }
@@ -109,268 +146,456 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 6px; }
   </style>
 </head>
-<body class="bg-slate-100/90 text-slate-900 dark:bg-[#060911] dark:text-slate-100 min-h-screen pb-12 relative overflow-x-hidden">
+<body class="bg-slate-100/90 text-slate-900 dark:bg-[#060911] dark:text-slate-100 min-h-screen relative overflow-x-hidden">
 
   <!-- Ambient Background Mesh Orbs -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
     <div class="absolute -top-24 -left-20 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/35 dark:bg-emerald-500/15 blur-3xl animate-blob-slow"></div>
-    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-sky-300/35 dark:bg-sky-500/12 blur-3xl animate-blob-reverse"></div>
-    <div class="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-teal-200/30 dark:bg-indigo-500/10 blur-3xl animate-blob-slow"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-teal-300/35 dark:bg-teal-500/12 blur-3xl animate-blob-reverse"></div>
+    <div class="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-sky-200/30 dark:bg-emerald-600/10 blur-3xl animate-blob-slow"></div>
   </div>
 
-  <!-- Top Header -->
-  <header class="bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/70 sticky top-0 z-30 px-4 py-3 transition-colors">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-emerald-500/25">
-          ⚡
-          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white dark:border-[#090e1a]"></span>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight">Energy Monitoring</h1>
-            <span id="statusPill" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300">
-              <span class="relative flex h-2 w-2">
-                <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span id="statusText">Online</span>
-            </span>
+  <!-- =================================================================== -->
+  <!-- SMART TOAST CONTAINER (NOTIFIKASI MELAYANG)                         -->
+  <!-- =================================================================== -->
+  <div id="toastContainer" class="fixed top-4 sm:top-auto sm:bottom-5 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2.5 sm:w-96 pointer-events-none"></div>
+
+  <!-- Backdrop Mobile Drawer -->
+  <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Wrapper Utama Flex (Sidebar Kiri + Konten Kanan) -->
+  <div class="flex min-h-screen lg:p-4 gap-4 max-w-[1540px] mx-auto">
+
+    <!-- =================================================================== -->
+    <!-- SIDEBAR NAVIGASI (HIJAU EMERALD + LOGO ENERGY MONITORING)           -->
+    <!-- =================================================================== -->
+    <aside id="appSidebar"
+      class="sidebar-emerald fixed lg:sticky top-0 lg:top-4 left-0 z-50 h-screen lg:h-[calc(100vh-2rem)] w-64 rounded-r-3xl lg:rounded-3xl p-5 flex flex-col justify-between text-white -translate-x-full lg:translate-x-0 flex-shrink-0 select-none">
+
+      <div>
+        <!-- Logo Energy Monitoring + Tombol Collapse -->
+        <div class="flex items-center justify-between gap-2 pb-6 border-b border-white/10">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-400/15 border border-emerald-300/25 flex items-center justify-center flex-shrink-0 shadow-inner">
+              <svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="brand-text-group leading-tight">
+              <div class="font-extrabold text-sm tracking-wide text-white">Energy</div>
+              <div class="text-xs font-semibold tracking-wider text-emerald-300">Monitoring</div>
+            </div>
           </div>
-          <p id="lastSyncText" class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">Menyinkronkan data otomatis...</p>
-        </div>
-      </div>
 
-      <!-- Kontrol Kanan -->
-      <div class="flex items-center gap-2">
-        <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition">
-          <span>📲</span> Install App
-        </button>
-
-        <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 tabular-nums shadow-2xs">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="countdownDesktop">Live • 15d</span>
+          <button onclick="handleSidebarToggleBtn()" title="Ciutkan / Perluas Menu"
+            class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-emerald-100 transition active:scale-90 flex-shrink-0">
+            <svg id="collapseArrow" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="11 17 6 12 11 7"></polyline>
+              <polyline points="18 17 13 12 18 7"></polyline>
+            </svg>
+          </button>
         </div>
 
-        <button onclick="manualRefresh()" title="Sinkronkan Sekarang"
-          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
-          <span id="refreshIcon" class="inline-block transition-transform duration-500">↻</span>
-        </button>
+        <!-- Daftar Menu Navigasi -->
+        <nav class="mt-6 space-y-1.5" id="sidebarNav">
+          <button onclick="navigateMenu('dashboard', this)"
+            class="nav-item active-nav w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl bg-white/15 text-white font-semibold text-xs shadow-xs transition-all">
+            <svg class="w-5 h-5 flex-shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span class="sidebar-label truncate">Dashboard</span>
+          </button>
 
-        <button onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Tema Terang / Gelap"
-          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-amber-300 flex items-center justify-center text-sm transition active:scale-90">
-          🌙
-        </button>
+          <button onclick="navigateMenu('trends', this)"
+            class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 font-medium text-xs transition-all">
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+            <span class="sidebar-label truncate">Energy Trends</span>
+          </button>
 
-        <button onclick="toggleModal('settingsModal', true)" title="Pengaturan Tarif & MCB"
-          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
-          ⚙️
-        </button>
+          <button onclick="navigateMenu('alerts', this)"
+            class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 font-medium text-xs transition-all">
+            <div class="flex items-center gap-3.5 overflow-hidden">
+              <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="sidebar-label truncate">Smart Alerts</span>
+            </div>
+            <span id="sidebarAlertBadge" class="sidebar-label hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white animate-pulse">1</span>
+          </button>
+
+          <button onclick="navigateMenu('logs', this)"
+            class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 font-medium text-xs transition-all">
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="sidebar-label truncate">Data Logs (.XLSX)</span>
+          </button>
+
+          <button onclick="navigateMenu('help', this)"
+            class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 font-medium text-xs transition-all">
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+            <span class="sidebar-label truncate">Help &amp; System Info</span>
+          </button>
+
+          <button onclick="navigateMenu('settings', this)"
+            class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 font-medium text-xs transition-all">
+            <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="sidebar-label truncate">Settings</span>
+          </button>
+        </nav>
       </div>
-    </div>
-  </header>
 
-  <!-- Kontainer Utama -->
-  <main class="max-w-7xl mx-auto px-4 pt-4">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Footer Status Sensor -->
+      <div class="pt-4 border-t border-white/10">
+        <div class="bg-white/10 rounded-2xl p-3 flex items-center gap-3">
+          <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+            <span id="sidebarPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span id="sidebarDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+          <div class="sidebar-label overflow-hidden">
+            <div id="sidebarNodeState" class="text-[11px] font-bold text-white truncate">PZEM-004T Online</div>
+            <div id="sidebarSyncMini" class="text-[10px] text-emerald-200/75 truncate tabular-nums">Auto-Sync Aktif</div>
+          </div>
+        </div>
+      </div>
+    </aside>
 
-      <!-- PANEL KIRI -->
-      <div class="lg:col-span-7 space-y-4">
+    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA KANAN (HEADER + DASHBOARD)                             -->
+    <!-- =================================================================== -->
+    <div class="flex-1 min-w-0 pb-12">
 
-        <!-- 1. HERO CARD -->
-        <section class="hero-gradient rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden animate-fade-up stagger-1">
-          <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
-          <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-teal-300/15 blur-xl pointer-events-none"></div>
+      <!-- Top Header -->
+      <header class="bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b lg:border border-slate-200/70 dark:border-slate-800/70 lg:rounded-3xl sticky top-0 lg:top-4 z-30 px-4 py-3 transition-colors">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleMobileSidebar(true)" title="Buka Menu Navigasi"
+              class="lg:hidden w-9 h-9 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center justify-center active:scale-90 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
 
-          <div class="relative flex items-center justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100">
-                <span>💳</span>
-                <span id="heroTimeLabel">24 Jam terakhir</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight">Energy Monitoring</h1>
+                <span id="statusPill" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300">
+                  <span class="relative flex h-2 w-2">
+                    <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                  <span id="statusText">Online</span>
+                </span>
               </div>
+              <p id="lastSyncText" class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">Pembaruan otomatis aktif...</p>
+            </div>
+          </div>
 
-              <div class="pt-1">
-                <span class="text-xs font-medium text-emerald-100/85 block">Estimasi Tagihan Periode</span>
-                <div id="heroCost" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 tabular-nums">
-                  Rp 0
+          <!-- Kontrol Kanan -->
+          <div class="flex items-center gap-2">
+            <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition">
+              <span>📲</span> Install App
+            </button>
+
+            <!-- Badge Live Minimalis (Tanpa Hitung Mundur Detik) -->
+            <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 shadow-2xs">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span>Live</span>
+            </div>
+
+            <!-- Tombol Smart Notification Center -->
+            <button onclick="toggleModal('alertsModal', true)" title="Smart Alerts & Notifikasi"
+              class="relative w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
+              <span>🔔</span>
+              <span id="headerBellDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
+            </button>
+
+            <button onclick="manualRefresh()" title="Sinkronkan Sekarang"
+              class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
+              <span id="refreshIcon" class="inline-block transition-transform duration-500">↻</span>
+            </button>
+
+            <button onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Tema Terang / Gelap"
+              class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-amber-300 flex items-center justify-center text-sm transition active:scale-90">
+              🌙
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Grid Konten Dashboard -->
+      <main class="px-4 lg:px-0 pt-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+          <!-- PANEL KIRI -->
+          <div class="xl:col-span-7 space-y-4">
+
+            <!-- 1. HERO CARD + TREND DELTA + BUDGET PROGRESS BAR -->
+            <section id="sectionHero" class="hero-gradient rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden animate-fade-up stagger-1">
+              <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+              <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-teal-300/15 blur-xl pointer-events-none"></div>
+
+              <div class="relative flex items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100">
+                      <span>💳</span>
+                      <span id="heroTimeLabel">24 Jam terakhir</span>
+                    </div>
+                    <span id="trendDeltaBadge" class="inline-flex items-center gap-1 bg-white/15 px-2.5 py-1 rounded-full text-[11px] font-bold text-emerald-100 tabular-nums">
+                      • Konsumsi Stabil
+                    </span>
+                  </div>
+
+                  <div class="pt-1">
+                    <span class="text-xs font-medium text-emerald-100/85 block">Estimasi Tagihan Periode</span>
+                    <div id="heroCost" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 tabular-nums">
+                      Rp 0
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span id="heroKwhBadge" class="text-xs font-bold bg-white text-emerald-900 px-2.5 py-0.5 rounded-lg shadow-2xs tabular-nums">
+                      0.000 kWh
+                    </span>
+                    <span id="smartLoadBadge" class="text-xs font-semibold bg-emerald-950/30 border border-white/15 px-2.5 py-0.5 rounded-lg text-emerald-100">
+                      ✅ Beban Normal
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Circular Live Power Gauge -->
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
+                  <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="41" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.18)" stroke-width="8" />
+                    <circle id="gaugeProgress" cx="50" cy="50" r="41" fill="transparent"
+                      stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"
+                      stroke-dasharray="257.6" stroke-dashoffset="257.6" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span id="heroWatt" class="text-base sm:text-lg font-extrabold text-white tabular-nums leading-none">-- W</span>
+                    <span id="gaugePercentText" class="text-[10px] font-semibold text-emerald-200 mt-1 tabular-nums">0% MCB</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <span id="heroKwhBadge" class="text-xs font-bold bg-white text-emerald-900 px-2.5 py-0.5 rounded-lg shadow-2xs tabular-nums">
-                  0.000 kWh
-                </span>
-                <span id="loadStatusText" class="text-xs font-medium text-emerald-100">
-                  • Beban Normal
-                </span>
+              <!-- Footer Proyeksi Bulanan & Budget Tracker Progress Bar -->
+              <div class="relative mt-5 pt-3.5 border-t border-white/15 space-y-2">
+                <div class="flex items-center justify-between text-xs tabular-nums">
+                  <span class="text-emerald-100/85">Proyeksi 30 hari vs Target Anggaran</span>
+                  <span id="heroProjected" class="font-extrabold text-white bg-white/15 px-2.5 py-0.5 rounded-lg">
+                    Rp 0 / Rp 300.000
+                  </span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-black/25 overflow-hidden">
+                  <div id="budgetProgressBar" class="h-full rounded-full bg-emerald-300 transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-emerald-100/80 tabular-nums">
+                  <span id="budgetPercentLabel">0% dari target bulanan</span>
+                  <span id="budgetStatusHint">Penggunaan dalam batas aman</span>
+                </div>
               </div>
-            </div>
+            </section>
 
-            <!-- Circular Live Power Gauge -->
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="41" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.18)" stroke-width="8" />
-                <circle id="gaugeProgress" cx="50" cy="50" r="41" fill="transparent"
-                  stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"
-                  stroke-dasharray="257.6" stroke-dashoffset="257.6" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span id="heroWatt" class="text-base sm:text-lg font-extrabold text-white tabular-nums leading-none">-- W</span>
-                <span id="gaugePercentText" class="text-[10px] font-semibold text-emerald-200 mt-1 tabular-nums">0% MCB</span>
+            <!-- 2. KARTU GRAFIK INTERAKTIF -->
+            <section id="sectionChart" class="glass-card rounded-3xl p-4 sm:p-5 animate-fade-up stagger-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="metricGroup">
+                  <button data-metric="power" class="metric-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
+                    Daya
+                  </button>
+                  <button data-metric="voltage" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                    Volt
+                  </button>
+                  <button data-metric="current" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                    Arus
+                  </button>
+                  <button data-metric="cost_cum" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                    Biaya
+                  </button>
+                </div>
+
+                <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="chartTypeGroup">
+                  <button data-type="area" class="type-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
+                    📈 Area
+                  </button>
+                  <button data-type="candle" class="type-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                    🕯️ Candle/Jam
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="relative mt-5 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs">
-            <span class="text-emerald-100/85">Proyeksi tagihan 30 hari</span>
-            <span id="heroProjected" class="font-extrabold text-white bg-white/15 px-2.5 py-1 rounded-lg tabular-nums">
-              Rp 0 / bln
-            </span>
-          </div>
-        </section>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
+                <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="tfGroup">
+                  <button data-hours="24" class="tf-btn bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-xs text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg transition-all">
+                    1H
+                  </button>
+                  <button data-hours="168" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
+                    7H
+                  </button>
+                  <button data-hours="720" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
+                    30H
+                  </button>
+                </div>
 
-        <!-- 2. KARTU GRAFIK INTERAKTIF -->
-        <section class="glass-card rounded-3xl p-4 sm:p-5 animate-fade-up stagger-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="metricGroup">
-              <button data-metric="power" class="metric-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
-                Daya
-              </button>
-              <button data-metric="voltage" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
-                Volt
-              </button>
-              <button data-metric="current" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
-                Arus
-              </button>
-              <button data-metric="cost_cum" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
-                Biaya
-              </button>
-            </div>
-
-            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="chartTypeGroup">
-              <button data-type="area" class="type-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
-                📈 Area
-              </button>
-              <button data-type="candle" class="type-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
-                🕯️ Candle/Jam
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
-            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="tfGroup">
-              <button data-hours="24" class="tf-btn bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-xs text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg transition-all">
-                1H
-              </button>
-              <button data-hours="168" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
-                7H
-              </button>
-              <button data-hours="720" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
-                30H
-              </button>
-            </div>
-
-            <div class="text-[11px] tabular-nums text-right">
-              <span id="touchTime" class="text-slate-400 mr-1.5">Sentuh grafik untuk inspeksi</span>
-              <span id="touchVal" class="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">--</span>
-            </div>
-          </div>
-
-          <div id="adaptiveChartContainer" class="w-full h-56 lg:h-80 rounded-xl overflow-hidden"></div>
-        </section>
-
-      </div>
-
-      <!-- PANEL KANAN -->
-      <div class="lg:col-span-5 space-y-4">
-
-        <!-- 3. GRID 4 KARTU PARAMETER -->
-        <section class="grid grid-cols-2 gap-3 tabular-nums animate-fade-up stagger-3">
-          <div class="glass-card rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tegangan PLN</span>
-              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
-                V
+                <div class="text-[11px] tabular-nums text-right">
+                  <span id="touchTime" class="text-slate-400 mr-1.5">Sentuh grafik untuk inspeksi</span>
+                  <span id="touchVal" class="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">--</span>
+                </div>
               </div>
-            </div>
-            <div id="cardVolt" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- V</div>
-            <p id="cardVoltSub" class="text-[11px] text-slate-400 mt-1">Min --V • Max --V</p>
+
+              <div id="adaptiveChartContainer" class="w-full h-56 lg:h-80 rounded-xl overflow-hidden"></div>
+            </section>
+
           </div>
 
-          <div class="glass-card rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Arus & PF</span>
-              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">
-                A
+          <!-- PANEL KANAN -->
+          <div class="xl:col-span-5 space-y-4">
+
+            <!-- 3. GRID 4 KARTU PARAMETER -->
+            <section class="grid grid-cols-2 gap-3 tabular-nums animate-fade-up stagger-3">
+              <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tegangan PLN</span>
+                  <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                    V
+                  </div>
+                </div>
+                <div id="cardVolt" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- V</div>
+                <p id="cardVoltSub" class="text-[11px] text-slate-400 mt-1">Min --V • Max --V</p>
               </div>
-            </div>
-            <div id="cardCurr" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- A</div>
-            <p id="cardPFSub" class="text-[11px] text-slate-400 mt-1">PF: -- • -- Hz</p>
-          </div>
 
-          <div class="glass-card rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Beban Puncak</span>
-              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-400 to-pink-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
-                🔥
+              <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Arus &amp; Frekuensi</span>
+                  <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                    A
+                  </div>
+                </div>
+                <div id="cardCurr" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- A</div>
+                <p id="cardPFSub" class="text-[11px] text-slate-400 mt-1">Frekuensi: -- Hz</p>
               </div>
-            </div>
-            <div id="cardPeak" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- W</div>
-            <p id="cardAvgSub" class="text-[11px] text-slate-400 mt-1">Rata-rata: -- W</p>
-          </div>
 
-          <div class="glass-card rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Meteran PZEM</span>
-              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
-                📊
+              <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Beban Puncak</span>
+                  <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-400 to-pink-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                    🔥
+                  </div>
+                </div>
+                <div id="cardPeak" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- W</div>
+                <p id="cardAvgSub" class="text-[11px] text-slate-400 mt-1">Rata-rata: -- W</p>
               </div>
-            </div>
-            <div id="cardTotalKwh" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- kWh</div>
-            <p id="cardDailyAvg" class="text-[11px] text-slate-400 mt-1">~ -- kWh / hari</p>
-          </div>
-        </section>
 
-        <!-- 4. TOMBOL AKSI -->
-        <section class="grid grid-cols-2 gap-3 animate-fade-up stagger-4">
-          <button onclick="toggleModal('tableModal', true)"
-            class="glass-card hover:bg-white dark:hover:bg-slate-800/90 active:scale-[0.97] text-slate-800 dark:text-slate-100 font-bold text-xs py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 transition">
-            <span>📑</span> <span class="lg:hidden">Lihat Tabel Excel</span><span class="hidden lg:inline">Layar Penuh Tabel</span>
-          </button>
-          <button onclick="exportExcel()"
-            class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.97] text-white font-bold text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
-            <span>⬇</span> Download .XLSX
-          </button>
-        </section>
+              <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Meteran PZEM</span>
+                  <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                    📊
+                  </div>
+                </div>
+                <div id="cardTotalKwh" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- kWh</div>
+                <p id="cardDailyAvg" class="text-[11px] text-slate-400 mt-1">~ -- kWh / hari</p>
+              </div>
+            </section>
 
-        <!-- 5. PRATINJAU LANGSUNG TABEL EXCEL (Laptop) -->
-        <section class="hidden lg:block glass-card rounded-2xl overflow-hidden animate-fade-up stagger-5">
-          <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Log Terbaru (Live Feed)</span>
-            <span id="desktopRowLabel" class="text-[11px] font-medium text-slate-400">0 baris</span>
-          </div>
-          <div class="overflow-auto max-h-[265px]">
-            <table class="w-full text-[11px] text-left border-collapse tabular-nums">
-              <thead class="bg-slate-100/80 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 sticky top-0">
-                <tr>
-                  <th class="p-2.5 font-semibold">Jam</th>
-                  <th class="p-2.5 font-semibold text-right">Volt</th>
-                  <th class="p-2.5 font-semibold text-right">Arus</th>
-                  <th class="p-2.5 font-semibold text-right">Daya</th>
-                  <th class="p-2.5 font-semibold text-right">kWh</th>
-                </tr>
-              </thead>
-              <tbody id="desktopMiniBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody>
-            </table>
-          </div>
-        </section>
+            <!-- 4. KARTU ANALISIS KUALITAS DAYA & DISTRIBUSI WAKTU -->
+            <section class="glass-card rounded-2xl p-4 space-y-3.5 tabular-nums animate-fade-up stagger-4">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-bold text-slate-700 dark:text-slate-200">Kualitas Daya &amp; Efisiensi (PF)</span>
+                  <span id="pfQualityBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                    PF --
+                  </span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div id="pfBarFill" class="h-full rounded-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                  <span id="apparentPowerLabel">Daya Semu: -- VA</span>
+                  <span id="reactivePowerLabel">Daya Reaktif: -- VAR</span>
+                </div>
+              </div>
 
-      </div>
+              <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/80">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-bold text-slate-700 dark:text-slate-200">Distribusi Beban (Siang vs Malam)</span>
+                  <span id="dayNightRatioText" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">50% / 50%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex">
+                  <div id="dayShareBar" class="h-full bg-amber-400 transition-all duration-700" style="width: 50%" title="Siang (06:00 - 18:00)"></div>
+                  <div id="nightShareBar" class="h-full bg-emerald-600 transition-all duration-700" style="width: 50%" title="Malam (18:00 - 06:00)"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Siang (06:00–18:00)</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span> Malam (18:00–06:00)</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. TOMBOL AKSI -->
+            <section class="grid grid-cols-2 gap-3 animate-fade-up stagger-4">
+              <button onclick="toggleModal('tableModal', true)"
+                class="glass-card hover:bg-white dark:hover:bg-slate-800/90 active:scale-[0.97] text-slate-800 dark:text-slate-100 font-bold text-xs py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 transition">
+                <span>📑</span> <span class="lg:hidden">Lihat Tabel Excel</span><span class="hidden lg:inline">Layar Penuh Tabel</span>
+              </button>
+              <button onclick="exportExcel()"
+                class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.97] text-white font-bold text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+                <span>⬇</span> Download .XLSX
+              </button>
+            </section>
+
+            <!-- 6. PRATINJAU LANGSUNG TABEL EXCEL (Laptop) -->
+            <section class="hidden lg:block glass-card rounded-2xl overflow-hidden animate-fade-up stagger-5">
+              <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Log Terbaru (Live Feed)</span>
+                <span id="desktopRowLabel" class="text-[11px] font-medium text-slate-400">0 baris</span>
+              </div>
+              <div class="overflow-auto max-h-[220px]">
+                <table class="w-full text-[11px] text-left border-collapse tabular-nums">
+                  <thead class="bg-slate-100/80 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 sticky top-0">
+                    <tr>
+                      <th class="p-2.5 font-semibold">Jam</th>
+                      <th class="p-2.5 font-semibold text-right">Volt</th>
+                      <th class="p-2.5 font-semibold text-right">Arus</th>
+                      <th class="p-2.5 font-semibold text-right">Daya</th>
+                      <th class="p-2.5 font-semibold text-right">kWh</th>
+                    </tr>
+                  </thead>
+                  <tbody id="desktopMiniBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody>
+                </table>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </main>
     </div>
-  </main>
+  </div>
 
   <!-- MODAL 1: TABEL BARIS LENGKAP ALA EXCEL -->
-  <div id="tableModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden flex-col justify-end sm:justify-center transition-opacity">
+  <div id="tableModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex-col justify-end sm:justify-center transition-opacity">
     <div class="bg-white dark:bg-[#0d1320] w-full max-w-4xl mx-auto rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
       <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
@@ -409,8 +634,65 @@
     </div>
   </div>
 
-  <!-- MODAL 2: PENGATURAN -->
-  <div id="settingsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <!-- MODAL 2: SMART ALERTS & NOTIFICATION CENTER -->
+  <div id="alertsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0d1320] w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Smart Alerts &amp; Notifikasi</h2>
+          <p class="text-[11px] text-slate-400">Deteksi otomatis anomali daya, tegangan &amp; anggaran</p>
+        </div>
+        <button onclick="toggleModal('alertsModal', false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Bar Kontrol Push Notification Browser -->
+      <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 mb-3">
+        <div>
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Notifikasi Sistem (Browser/HP)</div>
+          <div id="pushStatusLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Kirim peringatan saat tab diminimalkan</div>
+        </div>
+        <button id="enablePushBtn" onclick="requestBrowserNotification()"
+          class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95 flex-shrink-0">
+          Aktifkan
+        </button>
+      </div>
+
+      <!-- Daftar Alert Aktif -->
+      <div class="overflow-y-auto space-y-3 flex-1 pr-0.5">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Status Saat Ini</div>
+          <div id="alertsListContainer" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Riwayat Log Peringatan -->
+        <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Kejadian</span>
+            <button onclick="clearAlertHistory()" class="text-[10px] font-semibold text-rose-500 hover:underline">Bersihkan</button>
+          </div>
+          <div id="alertHistoryContainer" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: HELP & SYSTEM INFO -->
+  <div id="helpModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0d1320] w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Help &amp; System Info</h2>
+        <button onclick="toggleModal('helpModal', false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>• <strong>Arsitektur Sistem:</strong> Sensor PZEM-004T &rarr; Wemos D1 Mini &rarr; Google Apps Script &rarr; Energy Monitoring App.</p>
+        <p>• <strong>Smart Alert &amp; Notification:</strong> Otomatis memunculkan notifikasi <em>toast</em> dan peringatan sistem jika tegangan drop (&lt; 195 V), beban mendekati kapasitas MCB (&ge; 80%), PF rendah, atau anggaran bulanan terlampaui.</p>
+        <p>• <strong>Budget Tracker:</strong> Atur target anggaran bulanan Anda pada menu <em>Settings</em> untuk memantau progres proyeksi pengeluaran listrik.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PENGATURAN -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-[#0d1320] w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Pengaturan Sistem</h2>
@@ -429,14 +711,21 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Batas Daya MCB (Watt)</label>
-          <input id="mcbInput" type="number" step="50" value="1300"
-            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Batas MCB (Watt)</label>
+            <input id="mcbInput" type="number" step="50" value="1300"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Target Bulanan (Rp)</label>
+            <input id="budgetInput" type="number" step="10000" value="300000"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Interval Tarik Data Otomatis</label>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Interval Pembaruan Otomatis</label>
           <select id="pollIntervalSelect" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">
             <option value="10">Setiap 10 Detik (Sangat Cepat)</option>
             <option value="15" selected>Setiap 15 Detik (Disarankan)</option>
@@ -444,10 +733,15 @@
             <option value="60">Setiap 60 Detik</option>
           </select>
         </div>
+
+        <label class="flex items-center justify-between pt-1 cursor-pointer">
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tampilkan Toast Peringatan Otomatis</span>
+          <input id="toastAlertToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+        </label>
       </div>
 
       <button onclick="saveSettings()" class="w-full mt-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs py-3 rounded-xl shadow-md shadow-emerald-600/20 transition">
-        Simpan & Terapkan
+        Simpan &amp; Terapkan
       </button>
     </div>
   </div>
@@ -462,7 +756,9 @@
     let activeHours = 24;
     let pollSeconds = Number(localStorage.getItem("em_poll_sec")) || 15;
     let mcbLimitWatt = Number(localStorage.getItem("em_mcb_watt")) || 1300;
-    let secondsRemaining = pollSeconds;
+    let monthlyBudget = Number(localStorage.getItem("em_monthly_budget")) || 300000;
+    let toastAlertsEnabled = localStorage.getItem("em_toast_alerts") !== "0";
+    let pollTimerId = null;
 
     let chart = null;
     let areaSeries = null;
@@ -470,14 +766,220 @@
     let isFetching = false;
     let deferredPrompt = null;
 
-    const animState = { cost: 0, watt: 0, projected: 0 };
+    // Cooldown & Riwayat Smart Alert (mencegah spam notifikasi tiap 15 detik)
+    const alertCooldownMap = new Map();
+    let alertHistory = JSON.parse(localStorage.getItem("em_alert_history") || "[]");
+
+    const animState = { cost: 0, watt: 0 };
 
     const METRIC_STYLE = {
       power:    { label: "Daya",     unit: "W",  light: "#059669", dark: "#10b981", topLight: "rgba(5, 150, 105, 0.24)",  topDark: "rgba(16, 185, 129, 0.30)" },
       voltage:  { label: "Tegangan", unit: "V",  light: "#0284c7", dark: "#38bdf8", topLight: "rgba(2, 132, 199, 0.24)",  topDark: "rgba(56, 189, 248, 0.30)" },
       current:  { label: "Arus",     unit: "A",  light: "#d97706", dark: "#f59e0b", topLight: "rgba(217, 119, 6, 0.24)",   topDark: "rgba(245, 158, 11, 0.30)" },
-      cost_cum: { label: "Biaya",    unit: "Rp", light: "#7c3aed", dark: "#a855f7", topLight: "rgba(124, 58, 237, 0.24)", topDark: "rgba(168, 85, 247, 0.30)" }
+      cost_cum: { label: "Biaya",    unit: "Rp", light: "#0d9488", dark: "#2dd4bf", topLight: "rgba(13, 148, 136, 0.24)", topDark: "rgba(45, 212, 191, 0.30)" }
     };
+
+    // =========================================================================
+    // SMART TOAST & BROWSER NOTIFICATION ENGINE
+    // =========================================================================
+    function showSmartToast(type, title, message, duration = 4200) {
+      const container = document.getElementById("toastContainer");
+      const palette = {
+        success: {
+          wrap: "bg-white/95 dark:bg-slate-900/95 border-emerald-500/35 text-slate-900 dark:text-white",
+          iconBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+          icon: "✓"
+        },
+        warning: {
+          wrap: "bg-white/95 dark:bg-slate-900/95 border-amber-500/40 text-slate-900 dark:text-white",
+          iconBg: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
+          icon: "⚠"
+        },
+        danger: {
+          wrap: "bg-white/95 dark:bg-slate-900/95 border-rose-500/45 text-slate-900 dark:text-white",
+          iconBg: "bg-rose-500/15 text-rose-600 dark:text-rose-300",
+          icon: "!"
+        },
+        info: {
+          wrap: "bg-white/95 dark:bg-slate-900/95 border-sky-500/35 text-slate-900 dark:text-white",
+          iconBg: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
+          icon: "i"
+        }
+      }[type] || {
+        wrap: "bg-white/95 dark:bg-slate-900/95 border-emerald-500/35 text-slate-900 dark:text-white",
+        iconBg: "bg-emerald-500/15 text-emerald-600",
+        icon: "✓"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto backdrop-blur-xl border ${palette.wrap} rounded-2xl p-3.5 shadow-xl flex items-start gap-3 animate-toast-in transition-all duration-300`;
+      toast.innerHTML = `
+        <div class="w-7 h-7 rounded-xl ${palette.iconBg} font-extrabold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+          ${palette.icon}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-extrabold leading-tight">${title}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${message}</div>
+        </div>
+        <button class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold px-1">✕</button>
+      `;
+
+      const dismiss = () => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 260);
+      };
+      toast.querySelector("button").onclick = dismiss;
+      container.appendChild(toast);
+
+      if (container.children.length > 3) {
+        container.firstElementChild.remove();
+      }
+      setTimeout(dismiss, duration);
+    }
+
+    function updatePushButtonUI() {
+      const btn = document.getElementById("enablePushBtn");
+      const label = document.getElementById("pushStatusLabel");
+      if (!("Notification" in window)) {
+        btn.textContent = "Tidak Didukung";
+        btn.disabled = true;
+        btn.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-slate-300 text-slate-600 cursor-not-allowed";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        btn.textContent = "Aktif ✓";
+        btn.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
+        label.textContent = "Notifikasi sistem aktif di perangkat ini";
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "Diblokir";
+        btn.className = "text-[11px] font-bold px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300";
+        label.textContent = "Izinkan notifikasi lewat pengaturan situs browser";
+      }
+    }
+
+    async function requestBrowserNotification() {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      updatePushButtonUI();
+      if (perm === "granted") {
+        showSmartToast("success", "Notifikasi Sistem Aktif", "Peringatan daya & tegangan akan dikirim ke perangkat Anda.");
+        new Notification("Energy Monitoring", {
+          body: "Smart Alert & Notification berhasil diaktifkan.",
+          icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png"
+        });
+      }
+    }
+
+    function triggerSmartAlertEvent(code, level, title, desc) {
+      const now = Date.now();
+      const lastTriggered = alertCooldownMap.get(code) || 0;
+      const cooldownMs = 10 * 60 * 1000; // Cooldown 10 menit per jenis peringatan
+
+      if (now - lastTriggered < cooldownMs) return;
+      alertCooldownMap.set(code, now);
+
+      const timeLabel = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
+      alertHistory.unshift({ code, level, title, desc, time: timeLabel });
+      alertHistory = alertHistory.slice(0, 20);
+      localStorage.setItem("em_alert_history", JSON.stringify(alertHistory));
+      renderAlertHistory();
+
+      if (toastAlertsEnabled) {
+        showSmartToast(level === "rose" ? "danger" : "warning", title, desc, 6000);
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(`Energy Monitoring: ${title}`, {
+            body: desc,
+            icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png"
+          });
+        } catch (e) {}
+      }
+    }
+
+    function renderAlertHistory() {
+      const container = document.getElementById("alertHistoryContainer");
+      if (!container) return;
+      if (alertHistory.length === 0) {
+        container.innerHTML = `<div class="text-[11px] text-slate-400 italic py-2">Belum ada riwayat anomali tercatat.</div>`;
+        return;
+      }
+      container.innerHTML = alertHistory.map(item => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-800 dark:text-slate-200">${item.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.desc}</div>
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap tabular-nums">${item.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function clearAlertHistory() {
+      alertHistory = [];
+      alertCooldownMap.clear();
+      localStorage.removeItem("em_alert_history");
+      renderAlertHistory();
+      showSmartToast("info", "Riwayat Dibersihkan", "Seluruh catatan riwayat peringatan telah dihapus.");
+    }
+
+    // =========================================================================
+    // KONTROL SIDEBAR
+    // =========================================================================
+    function handleSidebarToggleBtn() {
+      if (window.innerWidth < 1024) {
+        toggleMobileSidebar(false);
+      } else {
+        const sb = document.getElementById("appSidebar");
+        sb.classList.toggle("is-collapsed");
+        localStorage.setItem("em_sidebar_collapsed", sb.classList.contains("is-collapsed") ? "1" : "0");
+      }
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById("appSidebar");
+      const bd = document.getElementById("mobileBackdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+
+    function navigateMenu(menuKey, btnEl) {
+      document.querySelectorAll(".nav-item").forEach(el => {
+        el.classList.remove("bg-white/15", "text-white", "font-semibold", "shadow-xs");
+        el.classList.add("text-emerald-100/80", "font-medium");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("text-emerald-100/80", "font-medium");
+        btnEl.classList.add("bg-white/15", "text-white", "font-semibold", "shadow-xs");
+      }
+
+      if (window.innerWidth < 1024) toggleMobileSidebar(false);
+
+      if (menuKey === "dashboard") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (menuKey === "trends") {
+        document.getElementById("sectionChart").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (menuKey === "alerts") {
+        toggleModal("alertsModal", true);
+      } else if (menuKey === "logs") {
+        toggleModal("tableModal", true);
+      } else if (menuKey === "help") {
+        toggleModal("helpModal", true);
+      } else if (menuKey === "settings") {
+        toggleModal("settingsModal", true);
+      }
+    }
+
+    if (localStorage.getItem("em_sidebar_collapsed") === "1") {
+      document.getElementById("appSidebar").classList.add("is-collapsed");
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -493,6 +995,7 @@
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === "accepted") {
         document.getElementById("installAppBtn").classList.add("hidden");
+        showSmartToast("success", "Aplikasi Terpasang", "Energy Monitoring siap digunakan dari layar utama.");
       }
       deferredPrompt = null;
     }
@@ -550,7 +1053,9 @@
     const savedTarif = localStorage.getItem("em_tarif_kwh");
     if (savedTarif) document.getElementById("tarifInput").value = savedTarif;
     document.getElementById("mcbInput").value = mcbLimitWatt;
+    document.getElementById("budgetInput").value = monthlyBudget;
     document.getElementById("pollIntervalSelect").value = String(pollSeconds);
+    document.getElementById("toastAlertToggle").checked = toastAlertsEnabled;
 
     function toggleModal(id, show) {
       const el = document.getElementById(id);
@@ -571,14 +1076,20 @@
     function saveSettings() {
       const val = Number(document.getElementById("tarifInput").value) || 1444.70;
       mcbLimitWatt = Number(document.getElementById("mcbInput").value) || 1300;
+      monthlyBudget = Number(document.getElementById("budgetInput").value) || 300000;
       pollSeconds = Number(document.getElementById("pollIntervalSelect").value) || 15;
-      secondsRemaining = pollSeconds;
+      toastAlertsEnabled = document.getElementById("toastAlertToggle").checked;
 
       localStorage.setItem("em_tarif_kwh", val);
       localStorage.setItem("em_mcb_watt", mcbLimitWatt);
+      localStorage.setItem("em_monthly_budget", monthlyBudget);
       localStorage.setItem("em_poll_sec", pollSeconds);
+      localStorage.setItem("em_toast_alerts", toastAlertsEnabled ? "1" : "0");
+
+      startAutoSync();
       toggleModal("settingsModal", false);
       renderAll();
+      showSmartToast("success", "Pengaturan Disimpan", `Tarif Rp ${val}/kWh • Target Rp ${Math.round(monthlyBudget).toLocaleString("id-ID")}/bln`);
     }
 
     function initChart() {
@@ -738,16 +1249,23 @@
       });
     });
 
+    function startAutoSync() {
+      if (pollTimerId) clearInterval(pollTimerId);
+      pollTimerId = setInterval(() => {
+        fetchLogs(false, false);
+      }, pollSeconds * 1000);
+    }
+
     async function manualRefresh() {
       const icon = document.getElementById("refreshIcon");
       icon.style.transform = "rotate(360deg)";
       setTimeout(() => { icon.style.transform = "rotate(0deg)"; }, 550);
 
-      secondsRemaining = pollSeconds;
-      await fetchLogs(true);
+      startAutoSync();
+      await fetchLogs(true, true);
     }
 
-    async function fetchLogs(isManual = false) {
+    async function fetchLogs(isManual = false, showSuccessToast = false) {
       if (isFetching) return;
       isFetching = true;
       if (isManual) {
@@ -766,24 +1284,20 @@
 
         rawLogs.sort((a, b) => a.unix - b.unix);
         renderAll();
+
+        if (showSuccessToast && rawLogs.length > 0) {
+          const last = rawLogs[rawLogs.length - 1];
+          showSmartToast("success", "Data Tersinkronisasi", `Terakhir ${last.waktu.slice(11, 16)} WIB • Beban aktif ${last.power.toFixed(0)} W`);
+        }
       } catch (err) {
         document.getElementById("lastSyncText").textContent = "Gangguan koneksi API • Mencoba ulang otomatis...";
+        if (showSuccessToast) {
+          showSmartToast("danger", "Gagal Sinkronisasi", "Tidak dapat terhubung ke server Google Apps Script.");
+        }
       } finally {
         isFetching = false;
       }
     }
-
-    setInterval(() => {
-      secondsRemaining--;
-      const desktopBadge = document.getElementById("countdownDesktop");
-      if (desktopBadge) {
-        desktopBadge.textContent = `Live • ${Math.max(0, secondsRemaining)}d`;
-      }
-      if (secondsRemaining <= 0) {
-        secondsRemaining = pollSeconds;
-        fetchLogs(false);
-      }
-    }, 1000);
 
     function renderAll() {
       if (rawLogs.length === 0) return;
@@ -797,17 +1311,31 @@
       const pingEl = document.getElementById("statusPing");
       const dotEl = document.getElementById("statusDot");
 
+      const sbPing = document.getElementById("sidebarPing");
+      const sbDot = document.getElementById("sidebarDot");
+      const sbNodeState = document.getElementById("sidebarNodeState");
+      const sbSyncMini = document.getElementById("sidebarSyncMini");
+
       if (ageMinutes > 10) {
         pill.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-700 border border-rose-500/25 dark:text-rose-300";
         pingEl.className = "hidden";
         dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-rose-500";
         statusText.textContent = "Offline";
+
+        sbPing.className = "hidden";
+        sbDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-400";
+        sbNodeState.textContent = "Sensor Offline";
       } else {
         pill.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300";
         pingEl.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
         dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
         statusText.textContent = "Online";
+
+        sbPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+        sbDot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400";
+        sbNodeState.textContent = "PZEM-004T Online";
       }
+      sbSyncMini.textContent = `Terakhir ${latest.waktu.slice(11, 16)} WIB`;
 
       const cutoffSec = latest.unix - (activeHours * 3600);
       filteredLogs = rawLogs.filter(d => d.unix >= cutoffSec);
@@ -820,35 +1348,137 @@
       const dailyAvgKwh = (deltaKwh / hoursSpan) * 24;
       const projected30Cost = dailyAvgKwh * 30 * tarif;
 
-      document.getElementById("lastSyncText").textContent = `Data: ${latest.waktu.slice(11, 16)} WIB • Live (${pollSeconds}d)`;
+      // Trend Delta
+      const trendEl = document.getElementById("trendDeltaBadge");
+      if (filteredLogs.length >= 4) {
+        const midIdx = Math.floor(filteredLogs.length / 2);
+        const firstHalfKwh = Math.max(0, filteredLogs[midIdx].energy - filteredLogs[0].energy);
+        const secondHalfKwh = Math.max(0, filteredLogs[filteredLogs.length - 1].energy - filteredLogs[midIdx].energy);
+        if (firstHalfKwh > 0.005) {
+          const pctDiff = ((secondHalfKwh - firstHalfKwh) / firstHalfKwh) * 100;
+          if (pctDiff <= -2) {
+            trendEl.textContent = `▼ ${Math.abs(pctDiff).toFixed(1)}% lebih hemat`;
+            trendEl.className = "inline-flex items-center gap-1 bg-emerald-400/20 text-emerald-100 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums";
+          } else if (pctDiff >= 2) {
+            trendEl.textContent = `▲ ${pctDiff.toFixed(1)}% lebih tinggi`;
+            trendEl.className = "inline-flex items-center gap-1 bg-amber-400/25 text-amber-100 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums";
+          } else {
+            trendEl.textContent = "• Konsumsi Stabil";
+            trendEl.className = "inline-flex items-center gap-1 bg-white/15 text-emerald-100 px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums";
+          }
+        } else {
+          trendEl.textContent = "• Konsumsi Stabil";
+        }
+      }
+
+      // Smart Load Status
+      const smartLoadEl = document.getElementById("smartLoadBadge");
+      if (latest.power <= 15) {
+        smartLoadEl.textContent = "💤 Beban Standby";
+      } else if (latest.power <= 350) {
+        smartLoadEl.textContent = "✅ Beban Normal";
+      } else {
+        smartLoadEl.textContent = "⚡ Perangkat Daya Tinggi";
+      }
+
+      document.getElementById("lastSyncText").textContent = `Pembaruan Otomatis • Terakhir ${latest.waktu.slice(11, 16)} WIB`;
       animateNumber(document.getElementById("heroCost"), "cost", periodCost, v => `Rp ${Math.round(v).toLocaleString("id-ID")}`);
       animateNumber(document.getElementById("heroWatt"), "watt", latest.power, v => `${Math.round(v)} W`);
-      animateNumber(document.getElementById("heroProjected"), "projected", projected30Cost, v => `Rp ${Math.round(v).toLocaleString("id-ID")} / bln`);
 
       document.getElementById("heroKwhBadge").textContent = `${deltaKwh.toFixed(3)} kWh`;
       document.getElementById("heroTimeLabel").textContent = activeHours === 24 ? "24 Jam terakhir" : `${activeHours / 24} Hari terakhir`;
 
+      // Budget Tracker
+      const budgetRatio = monthlyBudget > 0 ? (projected30Cost / monthlyBudget) : 0;
+      const budgetPctClamped = Math.min(100, Math.max(0, budgetRatio * 100));
+      const budgetBarEl = document.getElementById("budgetProgressBar");
+
+      document.getElementById("heroProjected").textContent = `Rp ${Math.round(projected30Cost).toLocaleString("id-ID")} / Rp ${Math.round(monthlyBudget).toLocaleString("id-ID")}`;
+      document.getElementById("budgetPercentLabel").textContent = `${Math.round(budgetRatio * 100)}% dari target bulanan`;
+      budgetBarEl.style.width = `${budgetPctClamped.toFixed(1)}%`;
+
+      if (budgetRatio > 1) {
+        budgetBarEl.className = "h-full rounded-full bg-rose-400 transition-all duration-700";
+        document.getElementById("budgetStatusHint").textContent = "Melebihi target bulanan!";
+      } else if (budgetRatio >= 0.8) {
+        budgetBarEl.className = "h-full rounded-full bg-amber-300 transition-all duration-700";
+        document.getElementById("budgetStatusHint").textContent = "Mendekati batas target";
+      } else {
+        budgetBarEl.className = "h-full rounded-full bg-emerald-300 transition-all duration-700";
+        document.getElementById("budgetStatusHint").textContent = "Penggunaan dalam batas aman";
+      }
+
+      // Evaluasi Smart Alerts
       const circumference = 257.6;
       const loadRatio = Math.min(1, Math.max(0, latest.power / mcbLimitWatt));
       const offset = circumference * (1 - loadRatio);
       const gaugeEl = document.getElementById("gaugeProgress");
-      const loadStatusEl = document.getElementById("loadStatusText");
 
       gaugeEl.style.strokeDashoffset = offset.toFixed(1);
       document.getElementById("gaugePercentText").textContent = `${Math.round(loadRatio * 100)}% MCB`;
 
+      const alerts = [];
+      if (ageMinutes > 10) {
+        const a = { code: "offline", level: "rose", title: "Koneksi Perangkat Terputus", desc: `Data terakhir masuk pada ${latest.waktu} WIB.` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
+      }
       if (latest.voltage < 195 && latest.voltage > 10) {
         gaugeEl.setAttribute("stroke", "#fb7185");
-        loadStatusEl.textContent = "• Tegangan Drop!";
+        const a = { code: "undervolt", level: "rose", title: "Tegangan Listrik Rendah (Drop)", desc: `Tegangan terukur ${latest.voltage.toFixed(1)} V (di bawah 195 V).` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
+      } else if (latest.voltage > 242) {
+        gaugeEl.setAttribute("stroke", "#fb7185");
+        const a = { code: "overvolt", level: "rose", title: "Tegangan Listrik Tinggi", desc: `Tegangan terukur ${latest.voltage.toFixed(1)} V (di atas 242 V).` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
       } else if (loadRatio >= 0.8) {
         gaugeEl.setAttribute("stroke", "#fb7185");
-        loadStatusEl.textContent = "• Mendekati Batas MCB";
+        const a = { code: "overload", level: "amber", title: "Beban Mendekati Batas MCB", desc: `Daya aktif ${latest.power.toFixed(0)} W (${Math.round(loadRatio * 100)}% dari ${mcbLimitWatt} W).` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
       } else if (loadRatio >= 0.5) {
         gaugeEl.setAttribute("stroke", "#fbbf24");
-        loadStatusEl.textContent = "• Beban Sedang";
       } else {
         gaugeEl.setAttribute("stroke", "#6ee7b7");
-        loadStatusEl.textContent = "• Beban Normal";
+      }
+
+      if (latest.pf < 0.80 && latest.power > 25) {
+        const a = { code: "lowpf", level: "amber", title: "Power Factor Rendah", desc: `PF terukur ${latest.pf.toFixed(2)} — beban induktif cukup tinggi.` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
+      }
+
+      if (budgetRatio > 1.0) {
+        const a = { code: "overbudget", level: "amber", title: "Proyeksi Melebihi Target", desc: `Estimasi Rp ${Math.round(projected30Cost).toLocaleString("id-ID")}/bln melampaui target.` };
+        alerts.push(a);
+        triggerSmartAlertEvent(a.code, a.level, a.title, a.desc);
+      }
+
+      const badgeEl = document.getElementById("sidebarAlertBadge");
+      const bellDotEl = document.getElementById("headerBellDot");
+      const alertsListEl = document.getElementById("alertsListContainer");
+
+      if (alerts.length > 0) {
+        badgeEl.textContent = alerts.length;
+        badgeEl.classList.remove("hidden");
+        bellDotEl.classList.remove("hidden");
+        alertsListEl.innerHTML = alerts.map(a => `
+          <div class="p-3 rounded-2xl border ${a.level === 'rose' ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300' : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'}">
+            <div class="font-bold">${a.title}</div>
+            <div class="mt-0.5 opacity-90">${a.desc}</div>
+          </div>
+        `).join("");
+      } else {
+        badgeEl.classList.add("hidden");
+        bellDotEl.classList.add("hidden");
+        alertsListEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
+            <div class="font-bold">Semua Parameter Normal</div>
+            <div class="mt-0.5 opacity-90">Tegangan (${latest.voltage.toFixed(1)} V), PF (${latest.pf.toFixed(2)}), dan beban (${latest.power.toFixed(0)} W) berada dalam batas aman.</div>
+          </div>
+        `;
       }
 
       const volts = filteredLogs.map(d => d.voltage).filter(v => v > 10);
@@ -863,12 +1493,41 @@
       document.getElementById("cardVolt").textContent = `${latest.voltage.toFixed(1)} V`;
       document.getElementById("cardVoltSub").textContent = `Min ${minV.toFixed(0)}V • Max ${maxV.toFixed(0)}V`;
       document.getElementById("cardCurr").textContent = `${latest.current.toFixed(2)} A`;
-      document.getElementById("cardPFSub").textContent = `PF: ${latest.pf.toFixed(2)} • ${latest.frequency.toFixed(1)} Hz`;
+      document.getElementById("cardPFSub").textContent = `Frekuensi: ${latest.frequency.toFixed(1)} Hz`;
       document.getElementById("cardPeak").textContent = `${peakW.toFixed(0)} W`;
       document.getElementById("cardAvgSub").textContent = `Rata-rata: ${avgW.toFixed(0)} W`;
       document.getElementById("cardTotalKwh").textContent = `${latest.energy.toFixed(2)} kWh`;
       document.getElementById("cardDailyAvg").textContent = `~ ${dailyAvgKwh.toFixed(2)} kWh / hari`;
 
+      // Kualitas Daya (PF, VA, VAR)
+      const pfPct = Math.min(100, Math.max(0, latest.pf * 100));
+      const pfBadge = document.getElementById("pfQualityBadge");
+      const pfFill = document.getElementById("pfBarFill");
+      pfBadge.textContent = `PF ${latest.pf.toFixed(2)} ${latest.pf >= 0.85 ? '(Sangat Baik)' : '(Induktif)'}`;
+      pfFill.style.width = `${pfPct.toFixed(0)}%`;
+      pfFill.className = `h-full rounded-full transition-all duration-700 ${latest.pf >= 0.85 ? 'bg-emerald-500' : 'bg-amber-400'}`;
+      document.getElementById("apparentPowerLabel").textContent = `Daya Semu: ${latest.apparent_va.toFixed(0)} VA`;
+      document.getElementById("reactivePowerLabel").textContent = `Daya Reaktif: ${latest.reactive_var.toFixed(0)} VAR`;
+
+      // Distribusi Beban Siang vs Malam
+      let dayWattSum = 0;
+      let nightWattSum = 0;
+      filteredLogs.forEach(d => {
+        const hour = Number(d.waktu.slice(11, 13));
+        if (hour >= 6 && hour < 18) {
+          dayWattSum += d.power;
+        } else {
+          nightWattSum += d.power;
+        }
+      });
+      const totalWattSum = dayWattSum + nightWattSum;
+      const dayPct = totalWattSum > 0 ? Math.round((dayWattSum / totalWattSum) * 100) : 50;
+      const nightPct = 100 - dayPct;
+      document.getElementById("dayNightRatioText").textContent = `${dayPct}% Siang / ${nightPct}% Malam`;
+      document.getElementById("dayShareBar").style.width = `${dayPct}%`;
+      document.getElementById("nightShareBar").style.width = `${nightPct}%`;
+
+      // Update Grafik
       updateChartTheme();
       if (activeChartType === "area") {
         const uniqueMap = new Map();
@@ -897,7 +1556,7 @@
           <td class="p-2.5 text-right">${r.voltage.toFixed(1)}V</td>
           <td class="p-2.5 text-right">${r.current.toFixed(2)}A</td>
           <td class="p-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">${r.power.toFixed(0)}W</td>
-          <td class="p-2.5 text-right text-purple-600 dark:text-purple-400">${r.energy.toFixed(2)}</td>
+          <td class="p-2.5 text-right text-teal-600 dark:text-teal-400">${r.energy.toFixed(2)}</td>
         </tr>
       `).join("");
 
@@ -910,7 +1569,7 @@
           <td class="p-2.5 text-right text-slate-400">${r.apparent_va.toFixed(0)}</td>
           <td class="p-2.5 text-right text-slate-400">${r.reactive_var.toFixed(0)}</td>
           <td class="p-2.5 text-right">${r.pf.toFixed(2)}</td>
-          <td class="p-2.5 text-right text-purple-700 dark:text-purple-300">${r.energy.toFixed(3)}</td>
+          <td class="p-2.5 text-right text-teal-700 dark:text-teal-300">${r.energy.toFixed(3)}</td>
           <td class="p-2.5 text-right font-medium">Rp ${Math.round(r.energy * tarif).toLocaleString("id-ID")}</td>
         </tr>
       `).join("");
@@ -931,7 +1590,10 @@
     }
 
     function exportExcel() {
-      if (filteredLogs.length === 0) return alert("Belum ada data untuk diunduh.");
+      if (filteredLogs.length === 0) {
+        showSmartToast("warning", "Data Kosong", "Belum ada baris log yang tersedia untuk diekspor.");
+        return;
+      }
       const tarif = Number(document.getElementById("tarifInput").value) || 1444.70;
       const rows = filteredLogs.map(r => ({
         "Waktu": r.waktu,
@@ -949,7 +1611,9 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Energy_Monitoring");
-      XLSX.writeFile(wb, `Energy_Monitoring_${activeHours}Jam.xlsx`);
+      const filename = `Energy_Monitoring_${activeHours}Jam.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showSmartToast("success", "Export Excel Berhasil", `File ${filename} (${rows.length} baris) telah diunduh.`);
     }
 
     if ("serviceWorker" in navigator) {
@@ -958,7 +1622,10 @@
 
     initChart();
     applyTheme(initialTheme);
-    fetchLogs(true);
+    updatePushButtonUI();
+    renderAlertHistory();
+    startAutoSync();
+    fetchLogs(true, false);
   </script>
 </body>
 </html>
