@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Energy Monitoring — Smart Power Analytics</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta id="themeColorMeta" name="theme-color" content="#f1f5f9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Energy Monitoring" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3103/3103446.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'blob-slow': 'blob 12s infinite alternate ease-in-out',
+            'blob-reverse': 'blobReverse 15s infinite alternate ease-in-out',
+            'fade-up': 'fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1)' },
+              '100%': { transform: 'translate(28px, -22px) scale(1.12)' }
+            },
+            blobReverse: {
+              '0%': { transform: 'translate(0px, 0px) scale(1.05)' },
+              '100%': { transform: 'translate(-25px, 25px) scale(0.95)' }
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 10px 28px -10px rgba(15, 23, 42, 0.08),
+        0 2px 6px -1px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, background-color 0.35s ease, border-color 0.35s ease;
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      box-shadow:
+        0 14px 32px -12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 34px -10px rgba(16, 185, 129, 0.12),
+        0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+    .dark .glass-card:hover {
+      box-shadow:
+        0 18px 36px -10px rgba(16, 185, 129, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #0f766e 100%);
+      box-shadow:
+        0 20px 38px -14px rgba(5, 150, 105, 0.42),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .dark .hero-gradient {
+      background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #115e59 100%);
+      box-shadow:
+        0 22px 42px -14px rgba(16, 185, 129, 0.28),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .stagger-1 { opacity: 0; animation-delay: 0.04s; }
+    .stagger-2 { opacity: 0; animation-delay: 0.10s; }
+    .stagger-3 { opacity: 0; animation-delay: 0.16s; }
+    .stagger-4 { opacity: 0; animation-delay: 0.22s; }
+    .stagger-5 { opacity: 0; animation-delay: 0.28s; }
+
+    #gaugeProgress {
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 6px; }
+  </style>
+</head>
+<body class="bg-slate-100/90 text-slate-900 dark:bg-[#060911] dark:text-slate-100 min-h-screen pb-12 relative overflow-x-hidden">
+
+  <!-- Ambient Background Mesh Orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-24 -left-20 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-emerald-300/35 dark:bg-emerald-500/15 blur-3xl animate-blob-slow"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-sky-300/35 dark:bg-sky-500/12 blur-3xl animate-blob-reverse"></div>
+    <div class="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-teal-200/30 dark:bg-indigo-500/10 blur-3xl animate-blob-slow"></div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/70 sticky top-0 z-30 px-4 py-3 transition-colors">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-emerald-500/25">
+          ⚡
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white dark:border-[#090e1a]"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight">Energy Monitoring</h1>
+            <span id="statusPill" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300">
+              <span class="relative flex h-2 w-2">
+                <span id="statusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span id="statusText">Online</span>
+            </span>
+          </div>
+          <p id="lastSyncText" class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">Menyinkronkan data otomatis...</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Kanan -->
+      <div class="flex items-center gap-2">
+        <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition">
+          <span>📲</span> Install App
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 tabular-nums shadow-2xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="countdownDesktop">Live • 15d</span>
+        </div>
+
+        <button onclick="manualRefresh()" title="Sinkronkan Sekarang"
+          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
+          <span id="refreshIcon" class="inline-block transition-transform duration-500">↻</span>
+        </button>
+
+        <button onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Tema Terang / Gelap"
+          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-amber-300 flex items-center justify-center text-sm transition active:scale-90">
+          🌙
+        </button>
+
+        <button onclick="toggleModal('settingsModal', true)" title="Pengaturan Tarif & MCB"
+          class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama -->
+  <main class="max-w-7xl mx-auto px-4 pt-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- PANEL KIRI -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- 1. HERO CARD -->
+        <section class="hero-gradient rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden animate-fade-up stagger-1">
+          <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-teal-300/15 blur-xl pointer-events-none"></div>
+
+          <div class="relative flex items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-100">
+                <span>💳</span>
+                <span id="heroTimeLabel">24 Jam terakhir</span>
+              </div>
+
+              <div class="pt-1">
+                <span class="text-xs font-medium text-emerald-100/85 block">Estimasi Tagihan Periode</span>
+                <div id="heroCost" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5 tabular-nums">
+                  Rp 0
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span id="heroKwhBadge" class="text-xs font-bold bg-white text-emerald-900 px-2.5 py-0.5 rounded-lg shadow-2xs tabular-nums">
+                  0.000 kWh
+                </span>
+                <span id="loadStatusText" class="text-xs font-medium text-emerald-100">
+                  • Beban Normal
+                </span>
+              </div>
+            </div>
+
+            <!-- Circular Live Power Gauge -->
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="41" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.18)" stroke-width="8" />
+                <circle id="gaugeProgress" cx="50" cy="50" r="41" fill="transparent"
+                  stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="257.6" stroke-dashoffset="257.6" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="heroWatt" class="text-base sm:text-lg font-extrabold text-white tabular-nums leading-none">-- W</span>
+                <span id="gaugePercentText" class="text-[10px] font-semibold text-emerald-200 mt-1 tabular-nums">0% MCB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative mt-5 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="text-emerald-100/85">Proyeksi tagihan 30 hari</span>
+            <span id="heroProjected" class="font-extrabold text-white bg-white/15 px-2.5 py-1 rounded-lg tabular-nums">
+              Rp 0 / bln
+            </span>
+          </div>
+        </section>
+
+        <!-- 2. KARTU GRAFIK INTERAKTIF -->
+        <section class="glass-card rounded-3xl p-4 sm:p-5 animate-fade-up stagger-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="metricGroup">
+              <button data-metric="power" class="metric-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
+                Daya
+              </button>
+              <button data-metric="voltage" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                Volt
+              </button>
+              <button data-metric="current" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                Arus
+              </button>
+              <button data-metric="cost_cum" class="metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                Biaya
+              </button>
+            </div>
+
+            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="chartTypeGroup">
+              <button data-type="area" class="type-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all">
+                📈 Area
+              </button>
+              <button data-type="candle" class="type-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all">
+                🕯️ Candle/Jam
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2.5 border-b border-slate-200/70 dark:border-slate-800/80">
+            <div class="bg-slate-200/70 dark:bg-slate-900/90 p-1 rounded-xl flex gap-1" id="tfGroup">
+              <button data-hours="24" class="tf-btn bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-xs text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg transition-all">
+                1H
+              </button>
+              <button data-hours="168" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
+                7H
+              </button>
+              <button data-hours="720" class="tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all">
+                30H
+              </button>
+            </div>
+
+            <div class="text-[11px] tabular-nums text-right">
+              <span id="touchTime" class="text-slate-400 mr-1.5">Sentuh grafik untuk inspeksi</span>
+              <span id="touchVal" class="font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">--</span>
+            </div>
+          </div>
+
+          <div id="adaptiveChartContainer" class="w-full h-56 lg:h-80 rounded-xl overflow-hidden"></div>
+        </section>
+
+      </div>
+
+      <!-- PANEL KANAN -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 3. GRID 4 KARTU PARAMETER -->
+        <section class="grid grid-cols-2 gap-3 tabular-nums animate-fade-up stagger-3">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tegangan PLN</span>
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                V
+              </div>
+            </div>
+            <div id="cardVolt" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- V</div>
+            <p id="cardVoltSub" class="text-[11px] text-slate-400 mt-1">Min --V • Max --V</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Arus & PF</span>
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                A
+              </div>
+            </div>
+            <div id="cardCurr" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- A</div>
+            <p id="cardPFSub" class="text-[11px] text-slate-400 mt-1">PF: -- • -- Hz</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Beban Puncak</span>
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-400 to-pink-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                🔥
+              </div>
+            </div>
+            <div id="cardPeak" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- W</div>
+            <p id="cardAvgSub" class="text-[11px] text-slate-400 mt-1">Rata-rata: -- W</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Meteran PZEM</span>
+              <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                📊
+              </div>
+            </div>
+            <div id="cardTotalKwh" class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">-- kWh</div>
+            <p id="cardDailyAvg" class="text-[11px] text-slate-400 mt-1">~ -- kWh / hari</p>
+          </div>
+        </section>
+
+        <!-- 4. TOMBOL AKSI -->
+        <section class="grid grid-cols-2 gap-3 animate-fade-up stagger-4">
+          <button onclick="toggleModal('tableModal', true)"
+            class="glass-card hover:bg-white dark:hover:bg-slate-800/90 active:scale-[0.97] text-slate-800 dark:text-slate-100 font-bold text-xs py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 transition">
+            <span>📑</span> <span class="lg:hidden">Lihat Tabel Excel</span><span class="hidden lg:inline">Layar Penuh Tabel</span>
+          </button>
+          <button onclick="exportExcel()"
+            class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.97] text-white font-bold text-xs py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition">
+            <span>⬇</span> Download .XLSX
+          </button>
+        </section>
+
+        <!-- 5. PRATINJAU LANGSUNG TABEL EXCEL (Laptop) -->
+        <section class="hidden lg:block glass-card rounded-2xl overflow-hidden animate-fade-up stagger-5">
+          <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Log Terbaru (Live Feed)</span>
+            <span id="desktopRowLabel" class="text-[11px] font-medium text-slate-400">0 baris</span>
+          </div>
+          <div class="overflow-auto max-h-[265px]">
+            <table class="w-full text-[11px] text-left border-collapse tabular-nums">
+              <thead class="bg-slate-100/80 dark:bg-slate-900/90 text-slate-500 dark:text-slate-400 sticky top-0">
+                <tr>
+                  <th class="p-2.5 font-semibold">Jam</th>
+                  <th class="p-2.5 font-semibold text-right">Volt</th>
+                  <th class="p-2.5 font-semibold text-right">Arus</th>
+                  <th class="p-2.5 font-semibold text-right">Daya</th>
+                  <th class="p-2.5 font-semibold text-right">kWh</th>
+                </tr>
+              </thead>
+              <tbody id="desktopMiniBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL 1: TABEL BARIS LENGKAP ALA EXCEL -->
+  <div id="tableModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden flex-col justify-end sm:justify-center transition-opacity">
+    <div class="bg-white dark:bg-[#0d1320] w-full max-w-4xl mx-auto rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Log Data Listrik (Format Excel)</h2>
+          <p id="modalRowCount" class="text-[11px] text-slate-400">0 baris data</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportExcel()" class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 font-bold text-xs px-3.5 py-2 rounded-xl transition">
+            Export .XLSX
+          </button>
+          <button onclick="toggleModal('tableModal', false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm font-bold hover:scale-105 transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-auto flex-1">
+        <table class="w-full text-xs text-left border-collapse tabular-nums">
+          <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 sticky top-0 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="p-3 font-semibold">Waktu</th>
+              <th class="p-3 font-semibold text-right">Volt (V)</th>
+              <th class="p-3 font-semibold text-right">Arus (A)</th>
+              <th class="p-3 font-semibold text-right">Daya (W)</th>
+              <th class="p-3 font-semibold text-right">Semu (VA)</th>
+              <th class="p-3 font-semibold text-right">Reaktif (VAR)</th>
+              <th class="p-3 font-semibold text-right">PF</th>
+              <th class="p-3 font-semibold text-right">Energi (kWh)</th>
+              <th class="p-3 font-semibold text-right">Biaya (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="excelBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-slate-700 dark:text-slate-300"></tbody>
+          <tfoot id="excelFoot" class="bg-emerald-50/95 dark:bg-slate-900/95 font-bold text-emerald-900 dark:text-emerald-400 sticky bottom-0 border-t border-emerald-200 dark:border-slate-700"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PENGATURAN -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0d1320] w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Pengaturan Sistem</h2>
+        <button onclick="toggleModal('settingsModal', false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Tarif Listrik (Rp / kWh)</label>
+          <input id="tarifInput" type="number" step="0.01" value="1444.70"
+            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          <div class="flex gap-1.5 mt-2">
+            <button onclick="setQuickTarif(1352, 900)" class="text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 px-2 py-1 rounded-lg">900VA (1.352)</button>
+            <button onclick="setQuickTarif(1444.70, 1300)" class="text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 px-2 py-1 rounded-lg">1300VA (1.444,7)</button>
+            <button onclick="setQuickTarif(2000, 1300)" class="text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 px-2 py-1 rounded-lg">Tarif 2.000</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Batas Daya MCB (Watt)</label>
+          <input id="mcbInput" type="number" step="50" value="1300"
+            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Interval Tarik Data Otomatis</label>
+          <select id="pollIntervalSelect" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">
+            <option value="10">Setiap 10 Detik (Sangat Cepat)</option>
+            <option value="15" selected>Setiap 15 Detik (Disarankan)</option>
+            <option value="30">Setiap 30 Detik</option>
+            <option value="60">Setiap 60 Detik</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="saveSettings()" class="w-full mt-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs py-3 rounded-xl shadow-md shadow-emerald-600/20 transition">
+        Simpan & Terapkan
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzk6YOdOV_wNCBtGqAuMawzeBR9hXwjQ9gylmiU7I65CRCxOgtrGfdftC18tv7n79DQ/exec";
+
+    let rawLogs = [];
+    let filteredLogs = [];
+    let activeMetric = "power";
+    let activeChartType = "area";
+    let activeHours = 24;
+    let pollSeconds = Number(localStorage.getItem("em_poll_sec")) || 15;
+    let mcbLimitWatt = Number(localStorage.getItem("em_mcb_watt")) || 1300;
+    let secondsRemaining = pollSeconds;
+
+    let chart = null;
+    let areaSeries = null;
+    let candleSeries = null;
+    let isFetching = false;
+    let deferredPrompt = null;
+
+    const animState = { cost: 0, watt: 0, projected: 0 };
+
+    const METRIC_STYLE = {
+      power:    { label: "Daya",     unit: "W",  light: "#059669", dark: "#10b981", topLight: "rgba(5, 150, 105, 0.24)",  topDark: "rgba(16, 185, 129, 0.30)" },
+      voltage:  { label: "Tegangan", unit: "V",  light: "#0284c7", dark: "#38bdf8", topLight: "rgba(2, 132, 199, 0.24)",  topDark: "rgba(56, 189, 248, 0.30)" },
+      current:  { label: "Arus",     unit: "A",  light: "#d97706", dark: "#f59e0b", topLight: "rgba(217, 119, 6, 0.24)",   topDark: "rgba(245, 158, 11, 0.30)" },
+      cost_cum: { label: "Biaya",    unit: "Rp", light: "#7c3aed", dark: "#a855f7", topLight: "rgba(124, 58, 237, 0.24)", topDark: "rgba(168, 85, 247, 0.30)" }
+    };
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      btn.classList.remove("hidden");
+      btn.classList.add("inline-flex");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("installAppBtn").classList.add("hidden");
+      }
+      deferredPrompt = null;
+    }
+
+    function animateNumber(el, key, targetVal, formatter, duration = 650) {
+      const startVal = animState[key] || 0;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = startVal + (targetVal - startVal) * easeOut;
+        el.textContent = formatter(current);
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          animState[key] = targetVal;
+          el.textContent = formatter(targetVal);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const btn = document.getElementById("themeToggleBtn");
+      const meta = document.getElementById("themeColorMeta");
+
+      if (theme === "dark") {
+        html.classList.add("dark");
+        html.classList.remove("light");
+        btn.textContent = "☀️";
+        meta.setAttribute("content", "#060911");
+      } else {
+        html.classList.remove("dark");
+        html.classList.add("light");
+        btn.textContent = "🌙";
+        meta.setAttribute("content", "#f1f5f9");
+      }
+      localStorage.setItem("em_theme", theme);
+      updateChartTheme();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      applyTheme(isDark ? "light" : "dark");
+    }
+
+    const savedTheme = localStorage.getItem("em_theme");
+    const systemPrefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initialTheme = savedTheme ? savedTheme : (systemPrefersDark ? "dark" : "light");
+
+    const savedTarif = localStorage.getItem("em_tarif_kwh");
+    if (savedTarif) document.getElementById("tarifInput").value = savedTarif;
+    document.getElementById("mcbInput").value = mcbLimitWatt;
+    document.getElementById("pollIntervalSelect").value = String(pollSeconds);
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (show) {
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      } else {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+    }
+
+    function setQuickTarif(val, mcb) {
+      document.getElementById("tarifInput").value = val;
+      if (mcb) document.getElementById("mcbInput").value = mcb;
+    }
+
+    function saveSettings() {
+      const val = Number(document.getElementById("tarifInput").value) || 1444.70;
+      mcbLimitWatt = Number(document.getElementById("mcbInput").value) || 1300;
+      pollSeconds = Number(document.getElementById("pollIntervalSelect").value) || 15;
+      secondsRemaining = pollSeconds;
+
+      localStorage.setItem("em_tarif_kwh", val);
+      localStorage.setItem("em_mcb_watt", mcbLimitWatt);
+      localStorage.setItem("em_poll_sec", pollSeconds);
+      toggleModal("settingsModal", false);
+      renderAll();
+    }
+
+    function initChart() {
+      const container = document.getElementById("adaptiveChartContainer");
+      chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth,
+        height: container.clientHeight,
+        rightPriceScale: { borderVisible: false },
+        timeScale: { timeVisible: true, secondsVisible: false },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+          vertLine: { width: 1, style: 2 },
+          horzLine: { width: 1, style: 2 }
+        }
+      });
+
+      areaSeries = chart.addAreaSeries({ lineWidth: 2.5 });
+      candleSeries = chart.addCandlestickSeries({
+        upColor: "#10b981",
+        downColor: "#ef4444",
+        borderVisible: false,
+        wickUpColor: "#10b981",
+        wickDownColor: "#ef4444",
+        visible: false
+      });
+
+      chart.subscribeCrosshairMove(param => {
+        if (!param || !param.time || !param.seriesData) return;
+        const dt = new Date((param.time - 7 * 3600) * 1000);
+        const st = METRIC_STYLE[activeMetric];
+
+        if (activeChartType === "area") {
+          const pt = param.seriesData.get(areaSeries);
+          if (pt) {
+            const timeStr = dt.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+            const valStr = activeMetric === "cost_cum"
+              ? `Rp ${Math.round(pt.value).toLocaleString("id-ID")}`
+              : `${pt.value} ${st.unit}`;
+            document.getElementById("touchTime").textContent = `${timeStr} WIB`;
+            document.getElementById("touchVal").textContent = `${st.label}: ${valStr}`;
+          }
+        } else {
+          const cd = param.seriesData.get(candleSeries);
+          if (cd) {
+            const hourStr = dt.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit" }) + ":00";
+            const fmt = (v) => activeMetric === "cost_cum" ? Math.round(v).toLocaleString("id-ID") : v;
+            document.getElementById("touchTime").textContent = hourStr;
+            document.getElementById("touchVal").textContent = `O:${fmt(cd.open)} H:${fmt(cd.high)} L:${fmt(cd.low)} C:${fmt(cd.close)} ${st.unit}`;
+          }
+        }
+      });
+
+      const resizeObserver = new ResizeObserver(entries => {
+        for (let entry of entries) {
+          if (chart && entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+            chart.applyOptions({
+              width: Math.floor(entry.contentRect.width),
+              height: Math.floor(entry.contentRect.height)
+            });
+          }
+        }
+      });
+      resizeObserver.observe(container);
+    }
+
+    function updateChartTheme() {
+      if (!chart || !areaSeries || !candleSeries) return;
+      const isDark = document.documentElement.classList.contains("dark");
+      const st = METRIC_STYLE[activeMetric];
+
+      chart.applyOptions({
+        layout: {
+          background: { type: "solid", color: "transparent" },
+          textColor: isDark ? "#94a3b8" : "#64748b",
+          fontSize: 11,
+          fontFamily: "'Plus Jakarta Sans', sans-serif"
+        },
+        grid: {
+          vertLines: { color: isDark ? "rgba(51, 65, 85, 0.35)" : "rgba(226, 232, 240, 0.55)" },
+          horzLines: { color: isDark ? "rgba(51, 65, 85, 0.35)" : "rgba(226, 232, 240, 0.55)" }
+        },
+        timeScale: {
+          borderColor: isDark ? "rgba(51, 65, 85, 0.5)" : "rgba(203, 213, 225, 0.7)"
+        }
+      });
+
+      areaSeries.applyOptions({
+        visible: activeChartType === "area",
+        lineColor: isDark ? st.dark : st.light,
+        topColor: isDark ? st.topDark : st.topLight,
+        bottomColor: "rgba(0, 0, 0, 0)"
+      });
+
+      candleSeries.applyOptions({
+        visible: activeChartType === "candle",
+        upColor: isDark ? "#10b981" : "#059669",
+        downColor: isDark ? "#f43f5e" : "#e11d48",
+        wickUpColor: isDark ? "#10b981" : "#059669",
+        wickDownColor: isDark ? "#f43f5e" : "#e11d48"
+      });
+    }
+
+    function buildHourlyCandles(logs, metricKey, baseEnergy, tarif) {
+      const buckets = new Map();
+      logs.forEach(d => {
+        const wibUnix = d.unix + (7 * 3600);
+        const hourBucket = Math.floor(wibUnix / 3600) * 3600;
+        let val = Number(d[metricKey] || 0);
+        if (metricKey === "cost_cum") {
+          val = Math.max(0, (d.energy - baseEnergy) * tarif);
+        }
+        val = Number(val.toFixed(2));
+
+        if (!buckets.has(hourBucket)) {
+          buckets.set(hourBucket, { time: hourBucket, open: val, high: val, low: val, close: val });
+        } else {
+          const b = buckets.get(hourBucket);
+          if (val > b.high) b.high = val;
+          if (val < b.low) b.low = val;
+          b.close = val;
+        }
+      });
+      return Array.from(buckets.values()).sort((a, b) => a.time - b.time);
+    }
+
+    document.querySelectorAll(".metric-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metric-btn").forEach(b => {
+          b.className = "metric-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all";
+        });
+        btn.className = "metric-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all";
+        activeMetric = btn.dataset.metric;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach(b => {
+          b.className = "type-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg transition-all";
+        });
+        btn.className = "type-btn bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs text-xs font-bold px-2.5 py-1 rounded-lg transition-all";
+        activeChartType = btn.dataset.type;
+        document.getElementById("touchVal").textContent = "--";
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".tf-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tf-btn").forEach(b => {
+          b.className = "tf-btn text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg transition-all";
+        });
+        btn.className = "tf-btn bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-xs text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg transition-all";
+        activeHours = Number(btn.dataset.hours);
+        renderAll();
+      });
+    });
+
+    async function manualRefresh() {
+      const icon = document.getElementById("refreshIcon");
+      icon.style.transform = "rotate(360deg)";
+      setTimeout(() => { icon.style.transform = "rotate(0deg)"; }, 550);
+
+      secondsRemaining = pollSeconds;
+      await fetchLogs(true);
+    }
+
+    async function fetchLogs(isManual = false) {
+      if (isFetching) return;
+      isFetching = true;
+      if (isManual) {
+        document.getElementById("lastSyncText").textContent = "Menarik data terbaru...";
+      }
+
+      try {
+        const url = `${API_URL}?limit=45000&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        const json = await res.json();
+
+        rawLogs = (json.logs || []).map(item => {
+          const ts = Math.floor(new Date(item.waktu.replace(" ", "T") + "+07:00").getTime() / 1000);
+          return { ...item, unix: isNaN(ts) ? 0 : ts };
+        }).filter(item => item.unix > 0);
+
+        rawLogs.sort((a, b) => a.unix - b.unix);
+        renderAll();
+      } catch (err) {
+        document.getElementById("lastSyncText").textContent = "Gangguan koneksi API • Mencoba ulang otomatis...";
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    setInterval(() => {
+      secondsRemaining--;
+      const desktopBadge = document.getElementById("countdownDesktop");
+      if (desktopBadge) {
+        desktopBadge.textContent = `Live • ${Math.max(0, secondsRemaining)}d`;
+      }
+      if (secondsRemaining <= 0) {
+        secondsRemaining = pollSeconds;
+        fetchLogs(false);
+      }
+    }, 1000);
+
+    function renderAll() {
+      if (rawLogs.length === 0) return;
+
+      const tarif = Number(document.getElementById("tarifInput").value) || 1444.70;
+      const latest = rawLogs[rawLogs.length - 1];
+
+      const ageMinutes = (Math.floor(Date.now() / 1000) - latest.unix) / 60;
+      const pill = document.getElementById("statusPill");
+      const statusText = document.getElementById("statusText");
+      const pingEl = document.getElementById("statusPing");
+      const dotEl = document.getElementById("statusDot");
+
+      if (ageMinutes > 10) {
+        pill.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-700 border border-rose-500/25 dark:text-rose-300";
+        pingEl.className = "hidden";
+        dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-rose-500";
+        statusText.textContent = "Offline";
+      } else {
+        pill.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/25 dark:text-emerald-300";
+        pingEl.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+        dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
+        statusText.textContent = "Online";
+      }
+
+      const cutoffSec = latest.unix - (activeHours * 3600);
+      filteredLogs = rawLogs.filter(d => d.unix >= cutoffSec);
+      if (filteredLogs.length === 0) filteredLogs = rawLogs;
+
+      const baseEnergy = filteredLogs[0].energy;
+      const deltaKwh = Math.max(0, filteredLogs[filteredLogs.length - 1].energy - baseEnergy);
+      const periodCost = deltaKwh * tarif;
+      const hoursSpan = Math.max(1, (filteredLogs[filteredLogs.length - 1].unix - filteredLogs[0].unix) / 3600);
+      const dailyAvgKwh = (deltaKwh / hoursSpan) * 24;
+      const projected30Cost = dailyAvgKwh * 30 * tarif;
+
+      document.getElementById("lastSyncText").textContent = `Data: ${latest.waktu.slice(11, 16)} WIB • Live (${pollSeconds}d)`;
+      animateNumber(document.getElementById("heroCost"), "cost", periodCost, v => `Rp ${Math.round(v).toLocaleString("id-ID")}`);
+      animateNumber(document.getElementById("heroWatt"), "watt", latest.power, v => `${Math.round(v)} W`);
+      animateNumber(document.getElementById("heroProjected"), "projected", projected30Cost, v => `Rp ${Math.round(v).toLocaleString("id-ID")} / bln`);
+
+      document.getElementById("heroKwhBadge").textContent = `${deltaKwh.toFixed(3)} kWh`;
+      document.getElementById("heroTimeLabel").textContent = activeHours === 24 ? "24 Jam terakhir" : `${activeHours / 24} Hari terakhir`;
+
+      const circumference = 257.6;
+      const loadRatio = Math.min(1, Math.max(0, latest.power / mcbLimitWatt));
+      const offset = circumference * (1 - loadRatio);
+      const gaugeEl = document.getElementById("gaugeProgress");
+      const loadStatusEl = document.getElementById("loadStatusText");
+
+      gaugeEl.style.strokeDashoffset = offset.toFixed(1);
+      document.getElementById("gaugePercentText").textContent = `${Math.round(loadRatio * 100)}% MCB`;
+
+      if (latest.voltage < 195 && latest.voltage > 10) {
+        gaugeEl.setAttribute("stroke", "#fb7185");
+        loadStatusEl.textContent = "• Tegangan Drop!";
+      } else if (loadRatio >= 0.8) {
+        gaugeEl.setAttribute("stroke", "#fb7185");
+        loadStatusEl.textContent = "• Mendekati Batas MCB";
+      } else if (loadRatio >= 0.5) {
+        gaugeEl.setAttribute("stroke", "#fbbf24");
+        loadStatusEl.textContent = "• Beban Sedang";
+      } else {
+        gaugeEl.setAttribute("stroke", "#6ee7b7");
+        loadStatusEl.textContent = "• Beban Normal";
+      }
+
+      const volts = filteredLogs.map(d => d.voltage).filter(v => v > 10);
+      const minV = volts.length ? Math.min(...volts) : 0;
+      const maxV = volts.length ? Math.max(...volts) : 0;
+      const peakW = Math.max(...filteredLogs.map(d => d.power));
+      const avgW = filteredLogs.reduce((s, d) => s + d.power, 0) / filteredLogs.length;
+      const avgV = filteredLogs.reduce((s, d) => s + d.voltage, 0) / filteredLogs.length;
+      const avgA = filteredLogs.reduce((s, d) => s + d.current, 0) / filteredLogs.length;
+      const avgPF = filteredLogs.reduce((s, d) => s + d.pf, 0) / filteredLogs.length;
+
+      document.getElementById("cardVolt").textContent = `${latest.voltage.toFixed(1)} V`;
+      document.getElementById("cardVoltSub").textContent = `Min ${minV.toFixed(0)}V • Max ${maxV.toFixed(0)}V`;
+      document.getElementById("cardCurr").textContent = `${latest.current.toFixed(2)} A`;
+      document.getElementById("cardPFSub").textContent = `PF: ${latest.pf.toFixed(2)} • ${latest.frequency.toFixed(1)} Hz`;
+      document.getElementById("cardPeak").textContent = `${peakW.toFixed(0)} W`;
+      document.getElementById("cardAvgSub").textContent = `Rata-rata: ${avgW.toFixed(0)} W`;
+      document.getElementById("cardTotalKwh").textContent = `${latest.energy.toFixed(2)} kWh`;
+      document.getElementById("cardDailyAvg").textContent = `~ ${dailyAvgKwh.toFixed(2)} kWh / hari`;
+
+      updateChartTheme();
+      if (activeChartType === "area") {
+        const uniqueMap = new Map();
+        filteredLogs.forEach(d => {
+          const wibUnix = d.unix + (7 * 3600);
+          let val = Number(d[activeMetric] || 0);
+          if (activeMetric === "cost_cum") {
+            val = Math.max(0, (d.energy - baseEnergy) * tarif);
+          }
+          uniqueMap.set(wibUnix, { time: wibUnix, value: Number(val.toFixed(2)) });
+        });
+        areaSeries.setData(Array.from(uniqueMap.values()));
+      } else {
+        const candleData = buildHourlyCandles(filteredLogs, activeMetric, baseEnergy, tarif);
+        candleSeries.setData(candleData);
+      }
+      chart.timeScale().fitContent();
+
+      const recent = [...filteredLogs].reverse().slice(0, 200);
+      document.getElementById("modalRowCount").textContent = `Menampilkan ${recent.length} dari ${filteredLogs.length} baris log`;
+      document.getElementById("desktopRowLabel").textContent = `${filteredLogs.length} baris`;
+
+      document.getElementById("desktopMiniBody").innerHTML = recent.slice(0, 20).map(r => `
+        <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors">
+          <td class="p-2.5 whitespace-nowrap text-slate-500 dark:text-slate-400">${r.waktu.slice(11, 16)}</td>
+          <td class="p-2.5 text-right">${r.voltage.toFixed(1)}V</td>
+          <td class="p-2.5 text-right">${r.current.toFixed(2)}A</td>
+          <td class="p-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">${r.power.toFixed(0)}W</td>
+          <td class="p-2.5 text-right text-purple-600 dark:text-purple-400">${r.energy.toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("excelBody").innerHTML = recent.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="p-2.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${r.waktu}</td>
+          <td class="p-2.5 text-right">${r.voltage.toFixed(1)}</td>
+          <td class="p-2.5 text-right">${r.current.toFixed(2)}</td>
+          <td class="p-2.5 text-right font-semibold text-emerald-700 dark:text-emerald-400">${r.power.toFixed(1)}</td>
+          <td class="p-2.5 text-right text-slate-400">${r.apparent_va.toFixed(0)}</td>
+          <td class="p-2.5 text-right text-slate-400">${r.reactive_var.toFixed(0)}</td>
+          <td class="p-2.5 text-right">${r.pf.toFixed(2)}</td>
+          <td class="p-2.5 text-right text-purple-700 dark:text-purple-300">${r.energy.toFixed(3)}</td>
+          <td class="p-2.5 text-right font-medium">Rp ${Math.round(r.energy * tarif).toLocaleString("id-ID")}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("excelFoot").innerHTML = `
+        <tr>
+          <td class="p-3">TOTAL / RATA-RATA</td>
+          <td class="p-3 text-right">${avgV.toFixed(1)} V</td>
+          <td class="p-3 text-right">${avgA.toFixed(2)} A</td>
+          <td class="p-3 text-right">${avgW.toFixed(1)} W</td>
+          <td class="p-3 text-right">-</td>
+          <td class="p-3 text-right">-</td>
+          <td class="p-3 text-right">${avgPF.toFixed(2)}</td>
+          <td class="p-3 text-right">Δ ${deltaKwh.toFixed(3)}</td>
+          <td class="p-3 text-right">Rp ${Math.round(periodCost).toLocaleString("id-ID")}</td>
+        </tr>
+      `;
+    }
+
+    function exportExcel() {
+      if (filteredLogs.length === 0) return alert("Belum ada data untuk diunduh.");
+      const tarif = Number(document.getElementById("tarifInput").value) || 1444.70;
+      const rows = filteredLogs.map(r => ({
+        "Waktu": r.waktu,
+        "Tegangan (V)": r.voltage,
+        "Arus (A)": r.current,
+        "Daya Aktif (W)": r.power,
+        "Daya Semu (VA)": r.apparent_va,
+        "Daya Reaktif (VAR)": r.reactive_var,
+        "Power Factor": r.pf,
+        "Frekuensi (Hz)": r.frequency,
+        "Energi Meter (kWh)": r.energy,
+        "Estimasi Biaya Akumulasi (Rp)": Math.round(r.energy * tarif)
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Energy_Monitoring");
+      XLSX.writeFile(wb, `Energy_Monitoring_${activeHours}Jam.xlsx`);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    initChart();
+    applyTheme(initialTheme);
+    fetchLogs(true);
+  </script>
+</body>
+</html>
