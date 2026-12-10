@@ -57,7 +57,6 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Sidebar Tema Hijau Emerald Gelap */
     .sidebar-emerald {
       background: linear-gradient(180deg, #064e3b 0%, #04392c 45%, #071f1a 100%);
       box-shadow:
@@ -72,7 +71,6 @@
         inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Kartu Glassmorphism Berdimensi */
     .glass-card {
       background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(16px);
@@ -98,7 +96,6 @@
         0 4px 10px -2px rgba(15, 23, 42, 0.06);
     }
 
-    /* Hero Card Gradasi Hijau Emerald */
     .hero-gradient {
       background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #0f766e 100%);
       box-shadow:
@@ -112,7 +109,6 @@
         inset 0 1px 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    /* Animasi Collapse Sidebar */
     #appSidebar {
       transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -155,25 +151,20 @@
     <div class="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-sky-200/30 dark:bg-emerald-600/10 blur-3xl animate-blob-slow"></div>
   </div>
 
-  <!-- =================================================================== -->
-  <!-- SMART TOAST CONTAINER (NOTIFIKASI MELAYANG)                         -->
-  <!-- =================================================================== -->
+  <!-- SMART TOAST CONTAINER -->
   <div id="toastContainer" class="fixed top-4 sm:top-auto sm:bottom-5 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2.5 sm:w-96 pointer-events-none"></div>
 
   <!-- Backdrop Mobile Drawer -->
   <div id="mobileBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
 
-  <!-- Wrapper Utama Flex (Sidebar Kiri + Konten Kanan) -->
+  <!-- Wrapper Utama Flex -->
   <div class="flex min-h-screen lg:p-4 gap-4 max-w-[1540px] mx-auto">
 
-    <!-- =================================================================== -->
-    <!-- SIDEBAR NAVIGASI (HIJAU EMERALD + LOGO ENERGY MONITORING)           -->
-    <!-- =================================================================== -->
+    <!-- SIDEBAR NAVIGASI -->
     <aside id="appSidebar"
       class="sidebar-emerald fixed lg:sticky top-0 lg:top-4 left-0 z-50 h-screen lg:h-[calc(100vh-2rem)] w-64 rounded-r-3xl lg:rounded-3xl p-5 flex flex-col justify-between text-white -translate-x-full lg:translate-x-0 flex-shrink-0 select-none">
 
       <div>
-        <!-- Logo Energy Monitoring + Tombol Collapse -->
         <div class="flex items-center justify-between gap-2 pb-6 border-b border-white/10">
           <div class="flex items-center gap-3 overflow-hidden">
             <div class="w-10 h-10 rounded-2xl bg-emerald-400/15 border border-emerald-300/25 flex items-center justify-center flex-shrink-0 shadow-inner">
@@ -196,7 +187,6 @@
           </button>
         </div>
 
-        <!-- Daftar Menu Navigasi -->
         <nav class="mt-6 space-y-1.5" id="sidebarNav">
           <button onclick="navigateMenu('dashboard', this)"
             class="nav-item active-nav w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl bg-white/15 text-white font-semibold text-xs shadow-xs transition-all">
@@ -261,7 +251,6 @@
         </nav>
       </div>
 
-      <!-- Footer Status Sensor -->
       <div class="pt-4 border-t border-white/10">
         <div class="bg-white/10 rounded-2xl p-3 flex items-center gap-3">
           <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
@@ -276,12 +265,9 @@
       </div>
     </aside>
 
-    <!-- =================================================================== -->
-    <!-- KONTEN UTAMA KANAN (HEADER + DASHBOARD)                             -->
-    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA KANAN -->
     <div class="flex-1 min-w-0 pb-12">
 
-      <!-- Top Header -->
       <header class="bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b lg:border border-slate-200/70 dark:border-slate-800/70 lg:rounded-3xl sticky top-0 lg:top-4 z-30 px-4 py-3 transition-colors">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -309,13 +295,11 @@
             </div>
           </div>
 
-          <!-- Kontrol Kanan -->
           <div class="flex items-center gap-2">
             <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition">
               <span>📲</span> Install App
             </button>
 
-            <!-- Badge Live Minimalis (Tanpa Hitung Mundur Detik) -->
             <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 shadow-2xs">
               <span class="relative flex h-2 w-2">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -324,7 +308,6 @@
               <span>Live</span>
             </div>
 
-            <!-- Tombol Smart Notification Center -->
             <button onclick="toggleModal('alertsModal', true)" title="Smart Alerts & Notifikasi"
               class="relative w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition active:scale-90">
               <span>🔔</span>
@@ -344,14 +327,13 @@
         </div>
       </header>
 
-      <!-- Grid Konten Dashboard -->
       <main class="px-4 lg:px-0 pt-4">
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
           <!-- PANEL KIRI -->
           <div class="xl:col-span-7 space-y-4">
 
-            <!-- 1. HERO CARD + TREND DELTA + BUDGET PROGRESS BAR -->
+            <!-- 1. HERO CARD -->
             <section id="sectionHero" class="hero-gradient rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden animate-fade-up stagger-1">
               <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
               <div class="absolute -left-10 -bottom-12 w-36 h-36 rounded-full bg-teal-300/15 blur-xl pointer-events-none"></div>
@@ -385,7 +367,6 @@
                   </div>
                 </div>
 
-                <!-- Circular Live Power Gauge -->
                 <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center">
                   <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="41" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.18)" stroke-width="8" />
@@ -400,7 +381,6 @@
                 </div>
               </div>
 
-              <!-- Footer Proyeksi Bulanan & Budget Tracker Progress Bar -->
               <div class="relative mt-5 pt-3.5 border-t border-white/15 space-y-2">
                 <div class="flex items-center justify-between text-xs tabular-nums">
                   <span class="text-emerald-100/85">Proyeksi 30 hari vs Target Anggaran</span>
@@ -640,7 +620,7 @@
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="font-extrabold text-sm text-slate-900 dark:text-white">Smart Alerts &amp; Notifikasi</h2>
-          <p class="text-[11px] text-slate-400">Deteksi otomatis anomali daya, tegangan &amp; anggaran</p>
+          <p class="text-[11px] text-slate-400">Notifikasi baris baru Spreadsheet &amp; anomali kelistrikan</p>
         </div>
         <button onclick="toggleModal('alertsModal', false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
       </div>
@@ -649,7 +629,7 @@
       <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 mb-3">
         <div>
           <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Notifikasi Sistem (Browser/HP)</div>
-          <div id="pushStatusLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Kirim peringatan saat tab diminimalkan</div>
+          <div id="pushStatusLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Kirim notifikasi data masuk &amp; alert ke perangkat</div>
         </div>
         <button id="enablePushBtn" onclick="requestBrowserNotification()"
           class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95 flex-shrink-0">
@@ -664,10 +644,10 @@
           <div id="alertsListContainer" class="space-y-2 text-xs"></div>
         </div>
 
-        <!-- Riwayat Log Peringatan -->
+        <!-- Riwayat Log Peringatan & Data Masuk -->
         <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Kejadian</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Kejadian &amp; Pembaruan</span>
             <button onclick="clearAlertHistory()" class="text-[10px] font-semibold text-rose-500 hover:underline">Bersihkan</button>
           </div>
           <div id="alertHistoryContainer" class="space-y-2 text-xs"></div>
@@ -684,9 +664,9 @@
         <button onclick="toggleModal('helpModal', false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
       </div>
       <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        <p>• <strong>Arsitektur Sistem:</strong> Sensor PZEM-004T &rarr; Wemos D1 Mini &rarr; Google Apps Script &rarr; Energy Monitoring App.</p>
-        <p>• <strong>Smart Alert &amp; Notification:</strong> Otomatis memunculkan notifikasi <em>toast</em> dan peringatan sistem jika tegangan drop (&lt; 195 V), beban mendekati kapasitas MCB (&ge; 80%), PF rendah, atau anggaran bulanan terlampaui.</p>
-        <p>• <strong>Budget Tracker:</strong> Atur target anggaran bulanan Anda pada menu <em>Settings</em> untuk memantau progres proyeksi pengeluaran listrik.</p>
+        <p>• <strong>Notifikasi Data Masuk Otomatis:</strong> Setiap kali baris baru tercatat di Spreadsheet, aplikasi akan menampilkan notifikasi melayang (<em>toast</em>) dan notifikasi sistem (jika diaktifkan).</p>
+        <p>• <strong>Smart Alert Kelistrikan:</strong> Memperingatkan otomatis jika tegangan drop (&lt; 195 V), beban mendekati MCB (&ge; 80%), PF rendah, atau anggaran bulanan terlampaui.</p>
+        <p>• <strong>Pengaturan Notifikasi:</strong> Anda dapat menyalakan atau mematikan notifikasi data masuk secara terpisah dari alert bahaya di menu <em>Settings</em>.</p>
       </div>
     </div>
   </div>
@@ -734,10 +714,16 @@
           </select>
         </div>
 
-        <label class="flex items-center justify-between pt-1 cursor-pointer">
-          <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tampilkan Toast Peringatan Otomatis</span>
-          <input id="toastAlertToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
-        </label>
+        <div class="space-y-2 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Notifikasi Saat Data Baru Masuk</span>
+            <input id="newRowNotifyToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tampilkan Toast Peringatan Bahaya</span>
+            <input id="toastAlertToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+        </div>
       </div>
 
       <button onclick="saveSettings()" class="w-full mt-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs py-3 rounded-xl shadow-md shadow-emerald-600/20 transition">
@@ -758,7 +744,11 @@
     let mcbLimitWatt = Number(localStorage.getItem("em_mcb_watt")) || 1300;
     let monthlyBudget = Number(localStorage.getItem("em_monthly_budget")) || 300000;
     let toastAlertsEnabled = localStorage.getItem("em_toast_alerts") !== "0";
+    let newRowNotifyEnabled = localStorage.getItem("em_new_row_notify") !== "0";
     let pollTimerId = null;
+
+    // Pelacak Cap Waktu Baris Terbaru Spreadsheet
+    let lastKnownUnix = 0;
 
     let chart = null;
     let areaSeries = null;
@@ -766,7 +756,6 @@
     let isFetching = false;
     let deferredPrompt = null;
 
-    // Cooldown & Riwayat Smart Alert (mencegah spam notifikasi tiap 15 detik)
     const alertCooldownMap = new Map();
     let alertHistory = JSON.parse(localStorage.getItem("em_alert_history") || "[]");
 
@@ -801,9 +790,9 @@
           icon: "!"
         },
         info: {
-          wrap: "bg-white/95 dark:bg-slate-900/95 border-sky-500/35 text-slate-900 dark:text-white",
-          iconBg: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
-          icon: "i"
+          wrap: "bg-white/95 dark:bg-slate-900/95 border-teal-500/40 text-slate-900 dark:text-white",
+          iconBg: "bg-teal-500/15 text-teal-600 dark:text-teal-300",
+          icon: "⚡"
         }
       }[type] || {
         wrap: "bg-white/95 dark:bg-slate-900/95 border-emerald-500/35 text-slate-900 dark:text-white",
@@ -838,6 +827,18 @@
       setTimeout(dismiss, duration);
     }
 
+    function sendSystemPushNotification(title, body, tag = "em-alert") {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body: body,
+            tag: tag,
+            icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png"
+          });
+        } catch (e) {}
+      }
+    }
+
     function updatePushButtonUI() {
       const btn = document.getElementById("enablePushBtn");
       const label = document.getElementById("pushStatusLabel");
@@ -863,47 +864,40 @@
       const perm = await Notification.requestPermission();
       updatePushButtonUI();
       if (perm === "granted") {
-        showSmartToast("success", "Notifikasi Sistem Aktif", "Peringatan daya & tegangan akan dikirim ke perangkat Anda.");
-        new Notification("Energy Monitoring", {
-          body: "Smart Alert & Notification berhasil diaktifkan.",
-          icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png"
-        });
+        showSmartToast("success", "Notifikasi Sistem Aktif", "Peringatan data masuk & anomali akan dikirim ke perangkat Anda.");
+        sendSystemPushNotification("Energy Monitoring", "Smart Alert & Notification berhasil diaktifkan.", "em-init");
       }
+    }
+
+    function recordEventHistory(title, desc, timeLabel) {
+      alertHistory.unshift({ title, desc, time: timeLabel });
+      alertHistory = alertHistory.slice(0, 25);
+      localStorage.setItem("em_alert_history", JSON.stringify(alertHistory));
+      renderAlertHistory();
     }
 
     function triggerSmartAlertEvent(code, level, title, desc) {
       const now = Date.now();
       const lastTriggered = alertCooldownMap.get(code) || 0;
-      const cooldownMs = 10 * 60 * 1000; // Cooldown 10 menit per jenis peringatan
+      const cooldownMs = 10 * 60 * 1000;
 
       if (now - lastTriggered < cooldownMs) return;
       alertCooldownMap.set(code, now);
 
       const timeLabel = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
-      alertHistory.unshift({ code, level, title, desc, time: timeLabel });
-      alertHistory = alertHistory.slice(0, 20);
-      localStorage.setItem("em_alert_history", JSON.stringify(alertHistory));
-      renderAlertHistory();
+      recordEventHistory(title, desc, timeLabel);
 
       if (toastAlertsEnabled) {
         showSmartToast(level === "rose" ? "danger" : "warning", title, desc, 6000);
       }
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(`Energy Monitoring: ${title}`, {
-            body: desc,
-            icon: "https://cdn-icons-png.flaticon.com/512/3103/3103446.png"
-          });
-        } catch (e) {}
-      }
+      sendSystemPushNotification(`Energy Monitoring: ${title}`, desc, `em-${code}`);
     }
 
     function renderAlertHistory() {
       const container = document.getElementById("alertHistoryContainer");
       if (!container) return;
       if (alertHistory.length === 0) {
-        container.innerHTML = `<div class="text-[11px] text-slate-400 italic py-2">Belum ada riwayat anomali tercatat.</div>`;
+        container.innerHTML = `<div class="text-[11px] text-slate-400 italic py-2">Belum ada riwayat kejadian tercatat.</div>`;
         return;
       }
       container.innerHTML = alertHistory.map(item => `
@@ -922,7 +916,7 @@
       alertCooldownMap.clear();
       localStorage.removeItem("em_alert_history");
       renderAlertHistory();
-      showSmartToast("info", "Riwayat Dibersihkan", "Seluruh catatan riwayat peringatan telah dihapus.");
+      showSmartToast("info", "Riwayat Dibersihkan", "Seluruh catatan riwayat kejadian telah dihapus.");
     }
 
     // =========================================================================
@@ -1056,6 +1050,7 @@
     document.getElementById("budgetInput").value = monthlyBudget;
     document.getElementById("pollIntervalSelect").value = String(pollSeconds);
     document.getElementById("toastAlertToggle").checked = toastAlertsEnabled;
+    document.getElementById("newRowNotifyToggle").checked = newRowNotifyEnabled;
 
     function toggleModal(id, show) {
       const el = document.getElementById(id);
@@ -1079,12 +1074,14 @@
       monthlyBudget = Number(document.getElementById("budgetInput").value) || 300000;
       pollSeconds = Number(document.getElementById("pollIntervalSelect").value) || 15;
       toastAlertsEnabled = document.getElementById("toastAlertToggle").checked;
+      newRowNotifyEnabled = document.getElementById("newRowNotifyToggle").checked;
 
       localStorage.setItem("em_tarif_kwh", val);
       localStorage.setItem("em_mcb_watt", mcbLimitWatt);
       localStorage.setItem("em_monthly_budget", monthlyBudget);
       localStorage.setItem("em_poll_sec", pollSeconds);
       localStorage.setItem("em_toast_alerts", toastAlertsEnabled ? "1" : "0");
+      localStorage.setItem("em_new_row_notify", newRowNotifyEnabled ? "1" : "0");
 
       startAutoSync();
       toggleModal("settingsModal", false);
@@ -1283,12 +1280,29 @@
         }).filter(item => item.unix > 0);
 
         rawLogs.sort((a, b) => a.unix - b.unix);
-        renderAll();
 
-        if (showSuccessToast && rawLogs.length > 0) {
-          const last = rawLogs[rawLogs.length - 1];
-          showSmartToast("success", "Data Tersinkronisasi", `Terakhir ${last.waktu.slice(11, 16)} WIB • Beban aktif ${last.power.toFixed(0)} W`);
+        if (rawLogs.length > 0) {
+          const latest = rawLogs[rawLogs.length - 1];
+
+          // Deteksi jika ada baris data baru yang masuk ke Spreadsheet
+          if (lastKnownUnix > 0 && latest.unix > lastKnownUnix) {
+            const title = `Data Baru Masuk (${latest.waktu.slice(11, 16)} WIB)`;
+            const desc = `${latest.voltage.toFixed(1)} V • ${latest.current.toFixed(2)} A • Daya ${latest.power.toFixed(0)} W • ${latest.energy.toFixed(3)} kWh`;
+            recordEventHistory(title, desc, latest.waktu.slice(11, 16) + " WIB");
+
+            if (newRowNotifyEnabled && !showSuccessToast) {
+              showSmartToast("info", title, desc, 4500);
+              sendSystemPushNotification(`Energy Monitoring: ${title}`, desc, "em-new-data");
+            }
+          }
+          lastKnownUnix = latest.unix;
+
+          if (showSuccessToast) {
+            showSmartToast("success", "Data Tersinkronisasi", `Terakhir ${latest.waktu.slice(11, 16)} WIB • Beban aktif ${latest.power.toFixed(0)} W`);
+          }
         }
+
+        renderAll();
       } catch (err) {
         document.getElementById("lastSyncText").textContent = "Gangguan koneksi API • Mencoba ulang otomatis...";
         if (showSuccessToast) {
@@ -1348,7 +1362,6 @@
       const dailyAvgKwh = (deltaKwh / hoursSpan) * 24;
       const projected30Cost = dailyAvgKwh * 30 * tarif;
 
-      // Trend Delta
       const trendEl = document.getElementById("trendDeltaBadge");
       if (filteredLogs.length >= 4) {
         const midIdx = Math.floor(filteredLogs.length / 2);
@@ -1371,7 +1384,6 @@
         }
       }
 
-      // Smart Load Status
       const smartLoadEl = document.getElementById("smartLoadBadge");
       if (latest.power <= 15) {
         smartLoadEl.textContent = "💤 Beban Standby";
@@ -1388,7 +1400,6 @@
       document.getElementById("heroKwhBadge").textContent = `${deltaKwh.toFixed(3)} kWh`;
       document.getElementById("heroTimeLabel").textContent = activeHours === 24 ? "24 Jam terakhir" : `${activeHours / 24} Hari terakhir`;
 
-      // Budget Tracker
       const budgetRatio = monthlyBudget > 0 ? (projected30Cost / monthlyBudget) : 0;
       const budgetPctClamped = Math.min(100, Math.max(0, budgetRatio * 100));
       const budgetBarEl = document.getElementById("budgetProgressBar");
@@ -1408,7 +1419,6 @@
         document.getElementById("budgetStatusHint").textContent = "Penggunaan dalam batas aman";
       }
 
-      // Evaluasi Smart Alerts
       const circumference = 257.6;
       const loadRatio = Math.min(1, Math.max(0, latest.power / mcbLimitWatt));
       const offset = circumference * (1 - loadRatio);
@@ -1499,7 +1509,6 @@
       document.getElementById("cardTotalKwh").textContent = `${latest.energy.toFixed(2)} kWh`;
       document.getElementById("cardDailyAvg").textContent = `~ ${dailyAvgKwh.toFixed(2)} kWh / hari`;
 
-      // Kualitas Daya (PF, VA, VAR)
       const pfPct = Math.min(100, Math.max(0, latest.pf * 100));
       const pfBadge = document.getElementById("pfQualityBadge");
       const pfFill = document.getElementById("pfBarFill");
@@ -1509,7 +1518,6 @@
       document.getElementById("apparentPowerLabel").textContent = `Daya Semu: ${latest.apparent_va.toFixed(0)} VA`;
       document.getElementById("reactivePowerLabel").textContent = `Daya Reaktif: ${latest.reactive_var.toFixed(0)} VAR`;
 
-      // Distribusi Beban Siang vs Malam
       let dayWattSum = 0;
       let nightWattSum = 0;
       filteredLogs.forEach(d => {
@@ -1527,7 +1535,6 @@
       document.getElementById("dayShareBar").style.width = `${dayPct}%`;
       document.getElementById("nightShareBar").style.width = `${nightPct}%`;
 
-      // Update Grafik
       updateChartTheme();
       if (activeChartType === "area") {
         const uniqueMap = new Map();
