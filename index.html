@@ -1358,8 +1358,9 @@
       const baseEnergy = filteredLogs[0].energy;
       const deltaKwh = Math.max(0, filteredLogs[filteredLogs.length - 1].energy - baseEnergy);
       const periodCost = deltaKwh * tarif;
-      const hoursSpan = Math.max(1, (filteredLogs[filteredLogs.length - 1].unix - filteredLogs[0].unix) / 3600);
-      const dailyAvgKwh = (deltaKwh / hoursSpan) * 24;
+      const actualHours = (filteredLogs[filteredLogs.length - 1].unix - filteredLogs[0].unix) / 3600;
+      const effectiveDays = Math.max(1, actualHours / 24);
+      const dailyAvgKwh = deltaKwh / effectiveDays;
       const projected30Cost = dailyAvgKwh * 30 * tarif;
 
       const trendEl = document.getElementById("trendDeltaBadge");
