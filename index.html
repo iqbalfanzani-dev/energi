@@ -297,7 +297,7 @@
 
           <div class="flex items-center gap-2">
             <button id="installAppBtn" onclick="installPWA()" class="hidden items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition">
-              <span>📲</span> Install App
+              <span></span> Install App
             </button>
 
             <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 shadow-2xs">
@@ -1386,14 +1386,14 @@
 
       const smartLoadEl = document.getElementById("smartLoadBadge");
       if (latest.power <= 15) {
-        smartLoadEl.textContent = "💤 Beban Standby";
+        smartLoadEl.textContent = "Beban Standby";
       } else if (latest.power <= 350) {
-        smartLoadEl.textContent = "✅ Beban Normal";
+        smartLoadEl.textContent = "Beban Normal";
       } else {
-        smartLoadEl.textContent = "⚡ Perangkat Daya Tinggi";
+        smartLoadEl.textContent = "Perangkat Daya Tinggi";
       }
 
-      document.getElementById("lastSyncText").textContent = `Pembaruan Otomatis • Terakhir ${latest.waktu.slice(11, 16)} WIB`;
+      document.getElementById("lastSyncText").textContent = `Terakhir ${latest.waktu.slice(11, 16)} WIB`;
       animateNumber(document.getElementById("heroCost"), "cost", periodCost, v => `Rp ${Math.round(v).toLocaleString("id-ID")}`);
       animateNumber(document.getElementById("heroWatt"), "watt", latest.power, v => `${Math.round(v)} W`);
 
