@@ -2,7 +2,7 @@
 <html lang="id" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Energy Monitoring — Smart Power Analytics</title>
   <link rel="manifest" href="manifest.json" />
   <meta id="themeColorMeta" name="theme-color" content="#f1f5f9" />
@@ -131,11 +131,19 @@
       transform: rotate(180deg);
     }
 
-    .stagger-1 { opacity: 0; animation-delay: 0.04s; }
-    .stagger-2 { opacity: 0; animation-delay: 0.10s; }
-    .stagger-3 { opacity: 0; animation-delay: 0.16s; }
-    .stagger-4 { opacity: 0; animation-delay: 0.22s; }
-    .stagger-5 { opacity: 0; animation-delay: 0.28s; }
+    /* Semua blok muncul bersamaan, tanpa jeda bertahap */
+    .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5 {
+      opacity: 0;
+      animation-delay: 0s;
+    }
+
+    /* Pengguna yang mematikan animasi di perangkatnya langsung melihat halaman utuh */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-up, .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5 {
+        animation: none !important;
+        opacity: 1 !important;
+      }
+    }
 
     #gaugeProgress {
       transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
@@ -161,6 +169,9 @@
 
     .flow-dash { stroke-dasharray: 6 10; animation: flowDash 1s linear infinite; }
     @keyframes flowDash { to { stroke-dashoffset: -32; } }
+
+    .dark #iconMoon { display: none; }
+    .light #iconSun { display: none; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 6px; }
@@ -307,7 +318,7 @@
     <!-- KONTEN UTAMA KANAN -->
     <div class="flex-1 min-w-0 pb-12">
 
-      <header class="bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b lg:border border-slate-200/70 dark:border-slate-800/70 lg:rounded-3xl sticky top-0 lg:top-4 z-30 px-4 py-3 transition-colors">
+      <header class="animate-fade-up stagger-1 bg-white/75 dark:bg-[#090e1a]/75 backdrop-blur-xl border-b lg:border border-slate-200/70 dark:border-slate-800/70 lg:rounded-3xl sticky top-0 lg:top-4 z-30 px-4 py-3 transition-colors">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <button onclick="toggleMobileSidebar(true)" title="Buka Menu Navigasi"
@@ -371,7 +382,8 @@
             <!-- Tombol Tema -->
             <button onclick="toggleTheme()" id="themeToggleBtn" title="Ganti Tema Terang atau Gelap"
               class="w-9 h-9 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/70 text-slate-700 dark:text-amber-300 flex items-center justify-center text-[11px] font-extrabold transition active:scale-90">
-              DARK
+              <svg id="iconMoon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <svg id="iconSun" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
             </button>
           </div>
         </div>
@@ -609,7 +621,7 @@
                 </div>
               </div>
 
-              <div id="adaptiveChartContainer" class="w-full h-60 lg:h-80 rounded-xl overflow-hidden"></div>
+              <div id="adaptiveChartContainer" class="w-full h-72 sm:h-80 lg:h-96 rounded-xl overflow-hidden"></div>
             </section>
 
           </div>
@@ -1042,55 +1054,6 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzk6YOdOV_wNCBtGqAuMawzeBR9hXwjQ9gylmiU7I65CRCxOgtrGfdftC18tv7n79DQ/exec";
 
-    // =========================================================================
-    // WEB PUSH: notifikasi tetap muncul walau web/APK tertutup
-    // =========================================================================
-    const PUSH_SERVER_URL = "https://YOUR-PUSH-SERVER.example.com"; // ganti dengan URL push server Anda
-    let serverPushActive = localStorage.getItem("em_server_push") === "1";
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-      const raw = atob(base64);
-      return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
-    }
-
-    async function subscribeToPush() {
-      try {
-        if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
-
-        const reg = await navigator.serviceWorker.ready;
-        let sub = await reg.pushManager.getSubscription();
-
-        if (!sub) {
-          const keyRes = await fetch(`${PUSH_SERVER_URL}/vapid-public-key`);
-          const { publicKey } = await keyRes.json();
-          sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(publicKey)
-          });
-        }
-
-        const res = await fetch(`${PUSH_SERVER_URL}/subscribe`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sub)
-        });
-        if (!res.ok) throw new Error("Server menolak langganan");
-
-        serverPushActive = true;
-        localStorage.setItem("em_server_push", "1");
-        document.getElementById("pushStatusLabel").textContent =
-          "Aktif. Notifikasi tetap muncul walau web atau aplikasi ditutup";
-        return true;
-      } catch (err) {
-        console.warn("Langganan push gagal:", err);
-        document.getElementById("pushStatusLabel").textContent =
-          "Gagal terhubung ke server notifikasi. Coba lagi nanti";
-        return false;
-      }
-    }
-
     let rawLogs = [];
     let filteredLogs = [];
     let activeMetric = "power";
@@ -1209,7 +1172,6 @@
     }
 
     function sendSystemPushNotification(title, body, tag = "em-alert") {
-      if (serverPushActive) return; // server sudah mengirim notifikasi push
       if ("Notification" in window && Notification.permission === "granted") {
         try {
           new Notification(title, {
@@ -1245,7 +1207,6 @@
       if (!("Notification" in window)) return;
       const perm = await Notification.requestPermission();
       updatePushButtonUI();
-      if (perm === "granted") await subscribeToPush();
       if (perm === "granted") {
         showSmartToast("success", "Notifikasi Sistem Aktif", "Peringatan data masuk & anomali akan dikirim ke perangkat Anda.");
         sendSystemPushNotification("Energy Monitoring", "Smart Alert & Notification berhasil diaktifkan.", "em-init");
@@ -1327,6 +1288,12 @@
       }
     }
 
+    function replayFade(el) {
+      el.classList.remove("animate-fade-up");
+      void el.offsetWidth;
+      el.classList.add("animate-fade-up");
+    }
+
     function switchView(viewName) {
       const dashView = document.getElementById("dashboardView");
       const hwView = document.getElementById("hardware3dView");
@@ -1336,6 +1303,7 @@
       if (viewName === "hardware3d") {
         dashView.classList.add("hidden");
         hwView.classList.remove("hidden");
+        replayFade(hwView);
 
         if (topDash && topHw) {
           topDash.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
@@ -1345,6 +1313,7 @@
       } else {
         hwView.classList.add("hidden");
         dashView.classList.remove("hidden");
+        replayFade(dashView);
 
         if (topDash && topHw) {
           topHw.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
@@ -1439,12 +1408,12 @@
       if (theme === "dark") {
         html.classList.add("dark");
         html.classList.remove("light");
-        btn.textContent = "LIGHT";
+        btn.setAttribute("aria-label", "Ganti ke tema terang");
         meta.setAttribute("content", "#060911");
       } else {
         html.classList.remove("dark");
         html.classList.add("light");
-        btn.textContent = "DARK";
+        btn.setAttribute("aria-label", "Ganti ke tema gelap");
         meta.setAttribute("content", "#f1f5f9");
       }
       localStorage.setItem("em_theme", theme);
@@ -2608,9 +2577,6 @@
     updatePushButtonUI();
     renderAlertHistory();
     startAutoSync();
-    if ("Notification" in window && Notification.permission === "granted") {
-      subscribeToPush();
-    }
     fetchLogs(true, false);
   </script>
 </body>
