@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.energiku.monitor",
+        "sha256_cert_fingerprints": ["23:C5:4C:AA:A7:B9:1F:70:DC:01:34:5D:92:86:21:EC:B0:0B:7E:0B:9D:E3:2E:4C:52:88:D1:F6:87:C4:21:A6"]
+      }
+    }]
